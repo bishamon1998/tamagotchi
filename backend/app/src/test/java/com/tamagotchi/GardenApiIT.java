@@ -23,7 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * The garden through the Mini App API, backed by a real PostgreSQL: the free daily seed, buying and planting seeds,
- * daily watering, wilting and dying, blooming into the collection, vegetables planted by name, picking crops into the
+ * daily watering, wilting and dying, blooming into the collection, vegetable seeds bought at the market and planted by name, picking crops into the
  * basket, selling them at the market at each crop's price and putting a flower in the vase, and buying beds beyond the three free ones. Days pass by moving the
  * stored days back. Each test uses its own user.
  */
@@ -93,6 +93,7 @@ class GardenApiIT {
     @Test
     void aCarrotGrowsOneStagePerWateredDayAndRipensOnItsThirdDay() throws IOException {
         setCoins(6005, 50);
+        call(6005, HttpMethod.POST, "/api/v1/garden/seeds/carrot/purchase");
         call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/plant/carrot");
 
         JsonNode sprout = call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water");
@@ -127,16 +128,20 @@ class GardenApiIT {
     }
 
     @Test
-    void aVegetableIsBoughtForItsBedAndKnownFromTheStart() throws IOException {
+    void aVegetableSeedIsBoughtAtTheMarketAndKnownFromTheStart() throws IOException {
         setCoins(6017, 10);
 
-        int pumpkinTooDear = status(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/pumpkin");
+        int pumpkinTooDear = status(6017, HttpMethod.POST, "/api/v1/garden/seeds/pumpkin/purchase");
+        JsonNode bought = call(6017, HttpMethod.POST, "/api/v1/garden/seeds/tomato/purchase");
+        int peasWithoutSeed = status(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/peas");
         JsonNode planted = call(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/tomato");
 
         assertThat(pumpkinTooDear).isEqualTo(409);
-        assertThat(status(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/peas")).isEqualTo(409);
+        assertThat(bought.path("coins").asInt()).isZero();
+        assertThat(bought.path("vegetableSeeds").path("tomato").asInt()).isEqualTo(1);
+        assertThat(peasWithoutSeed).isEqualTo(409);
         assertThat(plant(planted, 1).path("crop").asText()).isEqualTo("tomato");
-        assertThat(planted.path("coins").asInt()).isZero();
+        assertThat(planted.path("vegetableSeeds").has("tomato")).isFalse();
         assertThat(planted.path("seeds").path("common").asInt()).isEqualTo(1);
     }
 
@@ -221,6 +226,7 @@ class GardenApiIT {
     @Test
     void aRipeVegetableSellsAtItsPriceButDoesNotGoInTheVase() throws IOException {
         setCoins(6019, 4);
+        call(6019, HttpMethod.POST, "/api/v1/garden/seeds/peas/purchase");
         call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/plant/peas");
         call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/water");
         passDays(6019, 1);

@@ -33,7 +33,7 @@ export function useGarden(initData: string) {
     garden,
     pending,
     failed,
-    buy: (kind: SeedKind) => run(() => buySeed(initData, kind)),
+    buy: (kind: SeedKind | VegetableId) => run(() => buySeed(initData, kind)),
     buyBed: () => run(() => buyBed(initData)),
     plant: (bed: number, kind: SeedKind | VegetableId) => run(() => plantSeed(initData, bed, kind)),
     water: (bed: number) => run(() => waterBed(initData, bed)),

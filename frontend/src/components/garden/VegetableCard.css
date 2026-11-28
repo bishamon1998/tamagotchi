@@ -1,0 +1,48 @@
+.vegetable-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vegetable-card {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--color-stage);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.vegetable-card:disabled {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.vegetable-card:disabled .vegetable-card__image {
+  opacity: 0.5;
+}
+
+.vegetable-card__image {
+  width: 39px;
+  height: 54px;
+  image-rendering: pixelated;
+}
+
+.vegetable-card__name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.vegetable-card__terms {
+  font-size: 12px;
+  text-align: center;
+}

@@ -25,13 +25,14 @@ import com.tamagotchi.miniapp.TelegramUser;
 class GardenController {
 
     /**
-     * {@code crops} is the catalogue of everything that grows; {@code basket} maps each picked crop to how many are in
+     * {@code vegetableSeeds} maps each vegetable the user has seeds of to how many. {@code crops} is the catalogue of
+     * everything that grows; {@code basket} maps each picked crop to how many are in
      * it; {@code vase} is the flower in the vase at home or null. {@code beds} lists only the beds the user has;
      * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought). {@code marketOpen} is
      * false while the pet sleeps: the market trades only by day. {@code mushrooms} is the forest's catalogue, so the
      * market can price the mushrooms in the basket.
      */
-    record Garden(int coins, boolean marketOpen, Seeds seeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
+    record Garden(int coins, boolean marketOpen, Seeds seeds, Map<String, Integer> vegetableSeeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
                   List<MushroomInfo> mushrooms, List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket,
                   String vase, List<String> discovered) {
 
@@ -43,9 +44,12 @@ class GardenController {
                             .map(plant -> Growing.of(plant, view))
                             .orElse(null)))
                     .toList();
+            Map<String, Integer> vegetableSeeds = new LinkedHashMap<>();
+            view.vegetableSeeds().forEach((vegetable, count) -> vegetableSeeds.put(vegetable.id(), count));
             Map<String, Integer> basket = new LinkedHashMap<>();
             view.basket().forEach((produce, count) -> basket.put(produce.id(), count));
-            return new Garden(view.coins(), view.marketOpen(), new Seeds(view.seeds().common(), view.seeds().rare()), view.freeSeedGiven(),
+            return new Garden(view.coins(), view.marketOpen(), new Seeds(view.seeds().common(), view.seeds().rare()), vegetableSeeds,
+                    view.freeSeedGiven(),
                     new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), Crop.all().map(CropInfo::of).toList(),
                     MushroomInfo.all(), beds,
                     GardenService.nextBedPrice(view.beds()).stream().boxed().findFirst().orElse(null),
@@ -107,9 +111,14 @@ class GardenController {
         return Garden.of(garden.visit(user.id()));
     }
 
+    /** {@code kind} is a flower seed packet (common or rare) or a vegetable, whose seed is bought by name. */
     @PostMapping("/api/v1/garden/seeds/{kind}/purchase")
     Garden buySeed(TelegramUser user, @PathVariable String kind) {
-        return Garden.of(garden.buySeed(user.id(), seedKind(kind)));
+        var seed = SeedKind.byId(kind);
+        if (seed.isPresent()) {
+            return Garden.of(garden.buySeed(user.id(), seed.get()));
+        }
+        return Garden.of(garden.buySeed(user.id(), vegetable(kind)));
     }
 
     @PostMapping("/api/v1/garden/beds/purchase")
@@ -117,16 +126,14 @@ class GardenController {
         return Garden.of(garden.buyBed(user.id()));
     }
 
-    /** {@code kind} is a seed packet (common or rare) from the user's seeds, or a vegetable bought for this bed. */
+    /** {@code kind} is a seed packet (common or rare) or a vegetable, planted from the user's seeds. */
     @PostMapping("/api/v1/garden/beds/{bed}/plant/{kind}")
     Garden plant(TelegramUser user, @PathVariable int bed, @PathVariable String kind) {
         var seed = SeedKind.byId(kind);
         if (seed.isPresent()) {
             return Garden.of(garden.plant(user.id(), bed, seed.get()));
         }
-        Vegetable vegetable = Vegetable.byId(kind)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown seed: " + kind));
-        return Garden.of(garden.plant(user.id(), bed, vegetable));
+        return Garden.of(garden.plant(user.id(), bed, vegetable(kind)));
     }
 
     @PostMapping("/api/v1/garden/beds/{bed}/water")
@@ -157,8 +164,8 @@ class GardenController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown flower: " + flower));
     }
 
-    private static SeedKind seedKind(String kind) {
-        return SeedKind.byId(kind)
+    private static Vegetable vegetable(String kind) {
+        return Vegetable.byId(kind)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown seed: " + kind));
     }
 }

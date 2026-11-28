@@ -2,13 +2,13 @@ import "./BedActions.css";
 import type { Messages } from "../../i18n/messages";
 import { VEGETABLES, cropInfo, isFlower, type Bed, type Garden, type SeedKind, type VegetableId } from "../../garden/garden";
 import { bedStatus, cropName } from "../../garden/bedStatus";
-import { cropImage } from "../../garden/gardenArt";
+import { VegetableCard, VegetableCards } from "./VegetableCard";
 
 type Text = Messages["garden"];
 type Props = {
   text: Text;
   bed: Bed;
-  garden: Pick<Garden, "seeds" | "coins" | "crops">;
+  garden: Pick<Garden, "seeds" | "vegetableSeeds" | "crops">;
   disabled: boolean;
   onPlant: (kind: SeedKind | VegetableId) => void;
   onWater: () => void;
@@ -16,11 +16,12 @@ type Props = {
 };
 
 /**
- * What can be done with the selected bed: plant a flower seed packet or buy a vegetable for an empty one, water a
+ * What can be done with the selected bed: plant a flower seed packet or a vegetable seed bought at the market in an empty one, water a
  * growing plant, pick a bloom or a ripe vegetable.
  */
 export function BedActions({ text, bed, garden, disabled, onPlant, onWater, onPick }: Props) {
   const plant = bed.plant;
+  const vegetables = VEGETABLES.filter((vegetable) => (garden.vegetableSeeds[vegetable] ?? 0) > 0);
   const bloomedFlower = plant?.stage === "bloom" && plant.crop && isFlower(plant.crop) ? plant.crop : null;
   return (
     <div className="bed-actions">
@@ -41,11 +42,22 @@ export function BedActions({ text, bed, garden, disabled, onPlant, onWater, onPi
             />
           </div>
           <p className="bed-actions__heading">{text.vegetablesTitle}</p>
-          <ul className="bed-actions__vegetables">
-            {VEGETABLES.map((vegetable) => (
-              <VegetableChoice key={vegetable} vegetable={vegetable} text={text} garden={garden} disabled={disabled} onPlant={onPlant} />
-            ))}
-          </ul>
+          {vegetables.length === 0 && <p className="bed-actions__fact">{text.noVegetableSeeds}</p>}
+          <VegetableCards>
+            {vegetables.map((vegetable) => {
+              const info = cropInfo(garden, vegetable);
+              return (
+                <VegetableCard
+                  key={vegetable}
+                  vegetable={vegetable}
+                  name={cropName(text, vegetable)}
+                  terms={text.vegetableSeedTerms(garden.vegetableSeeds[vegetable] ?? 0, info.growDays, info.price)}
+                  disabled={disabled}
+                  onChoose={() => onPlant(vegetable)}
+                />
+              );
+            })}
+          </VegetableCards>
         </>
       )}
       <div className="bed-actions__buttons">
@@ -59,34 +71,6 @@ export function BedActions({ text, bed, garden, disabled, onPlant, onWater, onPi
         {plant?.stage === "bloom" && <ActionButton label={text.pick} disabled={disabled} onClick={onPick} />}
       </div>
     </div>
-  );
-}
-
-type ChoiceProps = {
-  vegetable: VegetableId;
-  text: Text;
-  garden: Pick<Garden, "coins" | "crops">;
-  disabled: boolean;
-  onPlant: (kind: VegetableId) => void;
-};
-
-/** One vegetable to plant: its picture, name, seed price and days to ripen; greyed out without enough coins. */
-function VegetableChoice({ vegetable, text, garden, disabled, onPlant }: ChoiceProps) {
-  const info = cropInfo(garden, vegetable);
-  const seedPrice = info.seedPrice ?? 0;
-  return (
-    <li>
-      <button
-        className="bed-actions__vegetable"
-        type="button"
-        disabled={disabled || garden.coins < seedPrice}
-        onClick={() => onPlant(vegetable)}
-      >
-        <img className="bed-actions__vegetable-image" src={cropImage(vegetable)} alt="" />
-        <span className="bed-actions__vegetable-name">{cropName(text, vegetable)}</span>
-        <span className="bed-actions__vegetable-terms">{text.vegetableTerms(seedPrice, info.growDays, info.price)}</span>
-      </button>
-    </li>
   );
 }
 

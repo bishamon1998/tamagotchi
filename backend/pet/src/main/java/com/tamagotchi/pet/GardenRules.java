@@ -30,6 +30,8 @@ final class GardenRules {
     /** Tester tools: seeds to plant at once. */
     static final int TESTER_COMMON_SEEDS = 5;
     static final int TESTER_RARE_SEEDS = 2;
+    /** Tester tools: seeds of every vegetable to plant at once. */
+    static final int TESTER_VEGETABLE_SEEDS = 1;
 
     private GardenRules() {
     }

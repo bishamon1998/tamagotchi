@@ -1,6 +1,8 @@
 import "./MarketCard.css";
 import type { Messages } from "../../i18n/messages";
-import { isFlower, type ProduceId } from "../../garden/garden";
+import { VEGETABLES, cropInfo, isFlower, type ProduceId } from "../../garden/garden";
+import { cropName } from "../../garden/bedStatus";
+import { VegetableCard, VegetableCards } from "../garden/VegetableCard";
 import { basketItems, produceImage, produceName, producePrice } from "../../market/produce";
 import { useGarden } from "../../garden/useGarden";
 import { CoinBalance } from "../coins/CoinBalance";
@@ -10,7 +12,10 @@ import basketIcon from "../../assets/icons/basket.png";
 
 type Props = { initData: string; text: Messages };
 
-/** The market: sell picked flowers, vegetables and mushrooms for coins or take a flower home for the vase, and buy seeds. */
+/**
+ * The market: sell picked flowers, vegetables and mushrooms for coins or take a flower home for the vase, and buy flower
+ * seed packets and vegetable seeds.
+ */
 export function MarketCard({ initData, text }: Props) {
   const { garden, pending, failed, buy, sell, putInVase } = useGarden(initData);
   const words = text.market;
@@ -79,6 +84,25 @@ export function MarketCard({ initData, text }: Props) {
           {text.garden.buy.rare(garden.prices.rare)}
         </button>
       </div>
+      <h3 className="market-card__section">{words.vegetableSeeds}</h3>
+      <VegetableCards>
+        {VEGETABLES.map((vegetable) => {
+          const info = cropInfo(garden, vegetable);
+          const seedPrice = info.seedPrice ?? 0;
+          const owned = garden.vegetableSeeds[vegetable] ?? 0;
+          const terms = text.garden.vegetableTerms(seedPrice, info.growDays, info.price);
+          return (
+            <VegetableCard
+              key={vegetable}
+              vegetable={vegetable}
+              name={cropName(text.garden, vegetable)}
+              terms={owned > 0 ? `${terms}. ${words.owned(owned)}` : terms}
+              disabled={pending || garden.coins < seedPrice}
+              onChoose={() => buy(vegetable)}
+            />
+          );
+        })}
+      </VegetableCards>
       {failed && <p className="market-card__error" role="alert">{words.failed}</p>}
     </section>
   );

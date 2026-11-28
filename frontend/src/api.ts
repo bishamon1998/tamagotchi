@@ -74,7 +74,7 @@ export function fetchGarden(initData: string): Promise<Garden> {
   return request("/api/v1/garden", initData);
 }
 
-export function buySeed(initData: string, kind: SeedKind): Promise<Garden> {
+export function buySeed(initData: string, kind: SeedKind | VegetableId): Promise<Garden> {
   return request(`/api/v1/garden/seeds/${kind}/purchase`, initData, "POST");
 }
 
