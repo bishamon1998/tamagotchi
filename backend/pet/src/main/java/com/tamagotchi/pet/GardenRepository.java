@@ -46,6 +46,15 @@ class GardenRepository {
                 .update();
     }
 
+    /** How many beds the user has. */
+    int beds(long userId) {
+        return jdbc.sql(GardenSql.FIND_BEDS).param("userId", userId).query(Integer.class).single();
+    }
+
+    void addBed(long userId) {
+        jdbc.sql(GardenSql.ADD_BED).param("userId", userId).update();
+    }
+
     List<Plant> plants(long userId) {
         return jdbc.sql(GardenSql.FIND_PLANTS).param("userId", userId).query(GardenRepository::plant).list();
     }

@@ -36,12 +36,25 @@
   cursor: pointer;
 }
 
-.garden-bed:nth-child(1) { --bed-x: 6; --bed-y: 54; }
-.garden-bed:nth-child(2) { --bed-x: 40; --bed-y: 54; }
-.garden-bed:nth-child(3) { --bed-x: 74; --bed-y: 54; }
-.garden-bed:nth-child(4) { --bed-x: 6; --bed-y: 78; }
-.garden-bed:nth-child(5) { --bed-x: 40; --bed-y: 78; }
-.garden-bed:nth-child(6) { --bed-x: 74; --bed-y: 78; }
+/* Bought beds come first, then the unclaimed plots, so the n-th child is always the n-th place in the picture. */
+.garden-scene__room > :nth-child(1) { --bed-x: 6; --bed-y: 54; }
+.garden-scene__room > :nth-child(2) { --bed-x: 40; --bed-y: 54; }
+.garden-scene__room > :nth-child(3) { --bed-x: 74; --bed-y: 54; }
+.garden-scene__room > :nth-child(4) { --bed-x: 6; --bed-y: 78; }
+.garden-scene__room > :nth-child(5) { --bed-x: 40; --bed-y: 78; }
+.garden-scene__room > :nth-child(6) { --bed-x: 74; --bed-y: 78; }
+
+/* A place for a bed not bought yet: lawn over the bed the picture draws there, its outline included, until the garden art draws plots. */
+.garden-plot {
+  position: absolute;
+  left: calc(var(--bed-x) * 1px * var(--pixel-scale));
+  top: calc(var(--bed-y) * 1px * var(--pixel-scale));
+  width: calc(28px * var(--pixel-scale));
+  height: calc(10px * var(--pixel-scale));
+  border: 2px dashed var(--color-plot-edge);
+  border-radius: 4px;
+  background: var(--color-plot);
+}
 
 .garden-bed--selected,
 .garden-bed:focus-visible {

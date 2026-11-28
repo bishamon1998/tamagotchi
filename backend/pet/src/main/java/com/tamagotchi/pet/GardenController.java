@@ -25,13 +25,14 @@ class GardenController {
 
     /**
      * {@code basket} maps each picked flower to how many are in it; {@code vase} is the flower in the vase at home or
-     * null; {@code flowerPrices} is what the market pays by rarity.
+     * null; {@code flowerPrices} is what the market pays by rarity. {@code beds} lists only the beds the user has;
+     * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought).
      */
     record Garden(int coins, Seeds seeds, boolean freeSeed, Prices prices, Map<String, Integer> flowerPrices,
-                  List<Bed> beds, Map<String, Integer> basket, String vase, List<String> discovered) {
+                  List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket, String vase, List<String> discovered) {
 
         static Garden of(GardenView view) {
-            List<Bed> beds = IntStream.range(0, GardenRules.BEDS)
+            List<Bed> beds = IntStream.range(0, view.beds())
                     .mapToObj(bed -> new Bed(bed, view.plants().stream()
                             .filter(plant -> plant.bed() == bed)
                             .findFirst()
@@ -45,7 +46,9 @@ class GardenController {
                 flowerPrices.put(rarity.name().toLowerCase(Locale.ROOT), rarity.price());
             }
             return new Garden(view.coins(), new Seeds(view.seeds().common(), view.seeds().rare()), view.freeSeedGiven(),
-                    new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), flowerPrices, beds, basket,
+                    new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), flowerPrices, beds,
+                    GardenService.nextBedPrice(view.beds()).stream().boxed().findFirst().orElse(null),
+                    GardenRules.MAX_BEDS, basket,
                     view.vase() == null ? null : view.vase().id(),
                     view.discovered().stream().map(Flower::id).toList());
         }
@@ -85,6 +88,11 @@ class GardenController {
     @PostMapping("/api/v1/garden/seeds/{kind}/purchase")
     Garden buySeed(TelegramUser user, @PathVariable String kind) {
         return Garden.of(garden.buySeed(user.id(), seedKind(kind)));
+    }
+
+    @PostMapping("/api/v1/garden/beds/purchase")
+    Garden buyBed(TelegramUser user) {
+        return Garden.of(garden.buyBed(user.id()));
     }
 
     @PostMapping("/api/v1/garden/beds/{bed}/plant/{kind}")
