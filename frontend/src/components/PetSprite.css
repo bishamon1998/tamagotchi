@@ -110,19 +110,31 @@
   --pet-hop: calc(-6px * var(--pet-scale));
 }
 
-/* Play: the corgi spots its ball, catches it, tosses it onto its head with a hop, then beams. */
+/* Play: the ball rolls up, the corgi catches it, tosses it with a hop, it lands on its head (a heart), then rolls
+   off by its tail while the corgi beams. The hop starts with the toss. */
 .pet-sprite--react-play {
-  background-image: url("../assets/pet/corgi-ball-1.png");
+  background-image: url("../assets/pet/corgi-play-01.png");
   animation:
-    pet-sprite-ball 2.4s step-end,
-    pet-sprite-hop 0.5s 1.08s;
+    pet-sprite-ball 2.76s step-end,
+    pet-sprite-hop 0.5s 1.14s;
 }
 
 @keyframes pet-sprite-ball {
-  0% { background-image: url("../assets/pet/corgi-ball-1.png"); }
-  20% { background-image: url("../assets/pet/corgi-ball-2.png"); }
-  45% { background-image: url("../assets/pet/corgi-ball-3.png"); }
-  75%, 100% { background-image: url("../assets/pet/corgi-ball-4.png"); }
+  0% { background-image: url("../assets/pet/corgi-play-01.png"); }
+  4.35% { background-image: url("../assets/pet/corgi-play-02.png"); }
+  8.7% { background-image: url("../assets/pet/corgi-play-03.png"); }
+  19.57% { background-image: url("../assets/pet/corgi-play-04.png"); }
+  23.19% { background-image: url("../assets/pet/corgi-play-05.png"); }
+  26.81% { background-image: url("../assets/pet/corgi-play-06.png"); }
+  41.3% { background-image: url("../assets/pet/corgi-play-07.png"); }
+  44.93% { background-image: url("../assets/pet/corgi-play-08.png"); }
+  48.55% { background-image: url("../assets/pet/corgi-play-09.png"); }
+  52.9% { background-image: url("../assets/pet/corgi-play-10.png"); }
+  71.01% { background-image: url("../assets/pet/corgi-play-11.png"); }
+  74.64% { background-image: url("../assets/pet/corgi-play-12.png"); }
+  78.26% { background-image: url("../assets/pet/corgi-play-13.png"); }
+  81.88% { background-image: url("../assets/pet/corgi-play-14.png"); }
+  100% { background-image: url("../assets/pet/corgi-play-14.png"); }
 }
 
 @keyframes pet-sprite-hop {
