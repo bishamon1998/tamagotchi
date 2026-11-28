@@ -51,6 +51,8 @@ export type Bed = { bed: number; plant: Growing | null };
 
 export type Garden = {
   coins: number;
+  /** The market trades only by day: false while the corgi sleeps. */
+  marketOpen: boolean;
   seeds: Record<SeedKind, number>;
   /** True in the answer to the day's first visit, which brought the free seed. */
   freeSeed: boolean;

@@ -27,9 +27,10 @@ class GardenController {
     /**
      * {@code crops} is the catalogue of everything that grows; {@code basket} maps each picked crop to how many are in
      * it; {@code vase} is the flower in the vase at home or null. {@code beds} lists only the beds the user has;
-     * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought).
+     * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought). {@code marketOpen} is
+     * false while the pet sleeps: the market trades only by day.
      */
-    record Garden(int coins, Seeds seeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
+    record Garden(int coins, boolean marketOpen, Seeds seeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
                   List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket, String vase, List<String> discovered) {
 
         static Garden of(GardenView view) {
@@ -42,7 +43,7 @@ class GardenController {
                     .toList();
             Map<String, Integer> basket = new LinkedHashMap<>();
             view.basket().forEach((crop, count) -> basket.put(crop.id(), count));
-            return new Garden(view.coins(), new Seeds(view.seeds().common(), view.seeds().rare()), view.freeSeedGiven(),
+            return new Garden(view.coins(), view.marketOpen(), new Seeds(view.seeds().common(), view.seeds().rare()), view.freeSeedGiven(),
                     new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), Crop.all().map(CropInfo::of).toList(), beds,
                     GardenService.nextBedPrice(view.beds()).stream().boxed().findFirst().orElse(null),
                     GardenRules.MAX_BEDS, basket,

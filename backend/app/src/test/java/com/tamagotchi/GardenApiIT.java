@@ -279,6 +279,25 @@ class GardenApiIT {
     }
 
     @Test
+    void theMarketIsClosedWhileThePetSleeps() throws IOException {
+        setCoins(6020, 50);
+        call(6020, HttpMethod.GET, "/api/v1/pet");
+        jdbc.sql("UPDATE pets SET asleep_until = now() + interval '1 hour' WHERE user_id = :userId")
+                .param("userId", 6020).update();
+
+        JsonNode asleep = garden(6020);
+        int buying = status(6020, HttpMethod.POST, "/api/v1/garden/seeds/common/purchase");
+        jdbc.sql("UPDATE pets SET asleep_until = now() - interval '1 minute' WHERE user_id = :userId")
+                .param("userId", 6020).update();
+        JsonNode awake = call(6020, HttpMethod.POST, "/api/v1/garden/seeds/common/purchase");
+
+        assertThat(asleep.path("marketOpen").asBoolean()).isFalse();
+        assertThat(buying).isEqualTo(409);
+        assertThat(awake.path("marketOpen").asBoolean()).isTrue();
+        assertThat(awake.path("seeds").path("common").asInt()).isEqualTo(2);
+    }
+
+    @Test
     void rejectsUnknownBedsAndSeeds() {
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/beds/6/water")).isEqualTo(404);
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/seeds/golden/purchase")).isEqualTo(404);

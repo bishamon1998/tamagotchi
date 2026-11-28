@@ -17,6 +17,9 @@ final class PetSql {
             FOR UPDATE
             """;
 
+    /** When the pet wakes up, or NULL while it is awake. No row means there is no pet yet, which is awake too. */
+    static final String FIND_ASLEEP_UNTIL = "SELECT asleep_until FROM pets WHERE user_id = :userId";
+
     static final String SAVE = """
             UPDATE pets
             SET satiety = :satiety, mood = :mood, energy = :energy, updated_at = :updatedAt,

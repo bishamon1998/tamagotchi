@@ -24,6 +24,18 @@ export function MarketCard({ initData, text }: Props) {
     );
   }
 
+  if (!garden.marketOpen) {
+    return (
+      <section className="market-card" aria-labelledby="market-title">
+        <PixelStage>
+          <MarketScene />
+        </PixelStage>
+        <h2 className="market-card__title" id="market-title">{words.title}</h2>
+        <p className="market-card__note">{words.closed}</p>
+      </section>
+    );
+  }
+
   const picked = garden.crops.map(({ id }) => id).filter((id) => (garden.basket[id] ?? 0) > 0);
   const vase = garden.vase ? text.garden.flowers[garden.vase] : null;
 
