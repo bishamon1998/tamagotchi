@@ -26,10 +26,9 @@
   cursor: default;
 }
 
-.pet-actions__button svg {
-  width: 24px;
-  height: 24px;
-  color: var(--color-accent);
+.pet-actions__button .pixel-icon {
+  width: 32px;
+  height: 32px;
 }
 
 /* A paid action's price sits in the button's top corner, so all four labels stay on one line. */
@@ -44,14 +43,13 @@
   font-weight: 800;
 }
 
-.pet-actions__button .pet-actions__price svg {
-  width: 12px;
-  height: 12px;
-  color: var(--color-coin);
+.pet-actions__button .pet-actions__price .pixel-icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Not available (the pet sleeps, or not enough coins for a treat): the icons lose their color, the text stays readable. */
-.pet-actions__button--locked svg,
-.pet-actions__button--locked .pet-actions__price svg {
-  color: var(--color-text-secondary);
+/* A locked action's pictures fade with its text. */
+.pet-actions__button--locked .pixel-icon {
+  opacity: 0.45;
 }

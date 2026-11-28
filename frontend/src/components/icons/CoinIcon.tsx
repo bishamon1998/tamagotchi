@@ -1,11 +1,7 @@
-import { Icon } from "./Icon";
+import art from "../../assets/icons/coin.png";
+import { PixelIcon } from "./PixelIcon";
 
-/** A coin, next to balances and prices. */
+/** A gold coin with a paw print, next to balances and prices. */
 export function CoinIcon() {
-  return (
-    <Icon>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v9" />
-    </Icon>
-  );
+  return <PixelIcon src={art} />;
 }

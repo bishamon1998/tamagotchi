@@ -51,7 +51,7 @@
   color: var(--tg-theme-button-text-color, #ffffff);
 }
 
-.decor-shop-item__button svg {
+.decor-shop-item__button .pixel-icon {
   width: 16px;
   height: 16px;
 }
