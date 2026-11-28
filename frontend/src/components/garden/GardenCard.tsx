@@ -4,10 +4,11 @@ import type { Messages } from "../../i18n/messages";
 import { FLOWERS, isFlower, type Bed, type FlowerId } from "../../garden/garden";
 import { useGarden } from "../../garden/useGarden";
 import { bedStatus } from "../../garden/bedStatus";
-import type { PetState } from "../../pet/petNeeds";
+import { moodOf, type PetState } from "../../pet/petNeeds";
 import { CoinBalance } from "../coins/CoinBalance";
 import { PixelStage } from "../PixelStage";
 import { GardenScene } from "./GardenScene";
+import flowerBookIcon from "../../assets/icons/flower-book.png";
 import { GardenPet } from "./GardenPet";
 import { BedActions } from "./BedActions";
 import { FlowerBookDialog } from "./FlowerBookDialog";
@@ -55,6 +56,7 @@ export function GardenCard({ initData, pet, text }: Props) {
           onSelect={setSelected}
           watering={watering}
           onWateringEnd={() => setWatering(null)}
+          night={moodOf(pet) === "asleep"}
           pet={<GardenPet initData={initData} pet={pet} text={text} />}
         />
       </PixelStage>
@@ -92,6 +94,7 @@ export function GardenCard({ initData, pet, text }: Props) {
         </button>
       )}
       <button className="garden-card__book" type="button" onClick={() => setBookOpen(true)}>
+        <img className="garden-card__book-icon" src={flowerBookIcon} alt="" />
         {words.book.open(garden.discovered.length, FLOWERS.length)}
       </button>
       <FlowerBookDialog open={bookOpen} text={words} discovered={garden.discovered} onClose={() => setBookOpen(false)} />

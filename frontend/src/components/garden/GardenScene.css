@@ -19,6 +19,35 @@
   image-rendering: pixelated;
 }
 
+/* The evening garden fades in over the day one while the corgi sleeps; the beds, plants and corgi dim with it. */
+.garden-scene__room::before {
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/garden/garden-night.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  content: "";
+}
+
+.garden-scene--night .garden-scene__room::before {
+  opacity: 1;
+}
+
+.garden-scene__room > * {
+  transition: filter 0.4s ease;
+}
+
+.garden-scene--night .garden-scene__room > * {
+  filter: brightness(0.6) saturate(0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-scene__room::before,
+  .garden-scene__room > * {
+    transition: none;
+  }
+}
+
 /* Beds stand on the lawn left of the path, two rows of three, each a 22x8 room-pixel picture. The button reaches up
    over the plant, so tapping the plant selects its bed too. */
 .garden-bed {

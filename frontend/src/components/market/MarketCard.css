@@ -21,9 +21,19 @@
 }
 
 .market-card__section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 6px 0 0;
   font-size: 16px;
   font-weight: 800;
+}
+
+/* The basket picture, 24x22 pixel art at its own size. */
+.market-card__section-icon {
+  width: 24px;
+  height: 22px;
+  image-rendering: pixelated;
 }
 
 .market-card__note,

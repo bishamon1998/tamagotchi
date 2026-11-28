@@ -33,6 +33,10 @@
 }
 
 .garden-card__book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 10px 8px;
   border: 0;
   border-radius: var(--radius-inner);
@@ -42,4 +46,11 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* The open herbarium, 26x19 pixel art at its own size. */
+.garden-card__book-icon {
+  width: 26px;
+  height: 19px;
+  image-rendering: pixelated;
 }
