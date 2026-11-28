@@ -9,10 +9,11 @@ import { CoinBalance } from "../coins/CoinBalance";
 import { PixelStage } from "../PixelStage";
 import { GardenScene } from "./GardenScene";
 import flowerBookIcon from "../../assets/icons/flower-book.png";
-import { GardenPet } from "./GardenPet";
+import { PlacePet } from "../places/PlacePet";
 import { BedActions } from "./BedActions";
-import { FlowerBookDialog } from "./FlowerBookDialog";
-import { FlowerRevealDialog } from "./FlowerRevealDialog";
+import { CollectionBookDialog } from "../collection/CollectionBookDialog";
+import { RevealDialog } from "../collection/RevealDialog";
+import { flowerEntries, flowerReveal } from "../../garden/flowerBook";
 
 type Props = { initData: string; pet: PetState; text: Messages };
 
@@ -57,7 +58,7 @@ export function GardenCard({ initData, pet, text }: Props) {
           watering={watering}
           onWateringEnd={() => setWatering(null)}
           night={moodOf(pet) === "asleep"}
-          pet={<GardenPet initData={initData} pet={pet} text={text} />}
+          pet={<PlacePet initData={initData} pet={pet} text={text} />}
         />
       </PixelStage>
       <div className="garden-card__heading">
@@ -97,8 +98,20 @@ export function GardenCard({ initData, pet, text }: Props) {
         <img className="garden-card__book-icon" src={flowerBookIcon} alt="" />
         {words.book.open(garden.discovered.length, FLOWERS.length)}
       </button>
-      <FlowerBookDialog open={bookOpen} text={words} discovered={garden.discovered} onClose={() => setBookOpen(false)} />
-      <FlowerRevealDialog flower={picked} text={words} onClose={() => setPicked(null)} />
+      <CollectionBookDialog
+        open={bookOpen}
+        title={words.book.title}
+        closeLabel={words.book.close}
+        unknownLabel={words.book.unknown}
+        entries={flowerEntries(words, garden.discovered)}
+        onClose={() => setBookOpen(false)}
+      />
+      <RevealDialog
+        reveal={picked && flowerReveal(words, picked)}
+        closeLabel={words.book.close}
+        doneLabel={words.toBasket}
+        onClose={() => setPicked(null)}
+      />
     </section>
   );
 }

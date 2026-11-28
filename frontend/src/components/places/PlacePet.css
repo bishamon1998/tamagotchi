@@ -1,11 +1,11 @@
-/* On the lawn to the right of the beds (room pixels 106 to 160), paws near the bottom of the garden. */
-.garden-pet {
+/* On the ground right of the beds or mushrooms (room pixels 106 to 160), paws near the bottom of the scene. */
+.place-pet {
   position: absolute;
   left: calc(106px * var(--pixel-scale));
   bottom: calc(6px * var(--pixel-scale));
 }
 
-.garden-pet__hearts {
+.place-pet__hearts {
   position: absolute;
   inset: 0;
   pointer-events: none;

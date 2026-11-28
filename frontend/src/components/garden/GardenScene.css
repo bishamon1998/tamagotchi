@@ -1,51 +1,6 @@
-/* The garden picture, 160x100 room pixels at the shared pixel scale; narrow screens crop its sides like the room. */
 .garden-scene {
-  position: relative;
-  width: min(100%, calc(160px * var(--pixel-scale)));
-  height: calc(100px * var(--pixel-scale));
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: var(--radius-inner);
-}
-
-.garden-scene__room {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: calc(160px * var(--pixel-scale));
-  height: calc(100px * var(--pixel-scale));
-  transform: translateX(-50%);
-  background: url("../../assets/garden/garden.png") 0 0 / 100% 100% no-repeat;
-  image-rendering: pixelated;
-}
-
-/* The evening garden fades in over the day one while the corgi sleeps; the beds, plants and corgi dim with it. */
-.garden-scene__room::before {
-  position: absolute;
-  inset: 0;
-  background: url("../../assets/garden/garden-night.png") 0 0 / 100% 100% no-repeat;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  content: "";
-}
-
-.garden-scene--night .garden-scene__room::before {
-  opacity: 1;
-}
-
-.garden-scene__room > * {
-  transition: filter 0.4s ease;
-}
-
-.garden-scene--night .garden-scene__room > * {
-  filter: brightness(0.6) saturate(0.75);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .garden-scene__room::before,
-  .garden-scene__room > * {
-    transition: none;
-  }
+  --scene-day: url("../../assets/garden/garden.png");
+  --scene-night: url("../../assets/garden/garden-night.png");
 }
 
 /* Beds stand on the lawn left of the path, two rows of three, each a 22x8 room-pixel picture. The button reaches up
@@ -69,12 +24,12 @@
 }
 
 /* Bought beds come first, then the unclaimed plots, so the n-th child is always the n-th place in the picture. */
-.garden-scene__room > :nth-child(1) { --bed-x: 2; --bed-y: 60; }
-.garden-scene__room > :nth-child(2) { --bed-x: 26; --bed-y: 60; }
-.garden-scene__room > :nth-child(3) { --bed-x: 50; --bed-y: 60; }
-.garden-scene__room > :nth-child(4) { --bed-x: 2; --bed-y: 82; }
-.garden-scene__room > :nth-child(5) { --bed-x: 26; --bed-y: 82; }
-.garden-scene__room > :nth-child(6) { --bed-x: 50; --bed-y: 82; }
+.garden-scene .place-scene__room > :nth-child(1) { --bed-x: 2; --bed-y: 60; }
+.garden-scene .place-scene__room > :nth-child(2) { --bed-x: 26; --bed-y: 60; }
+.garden-scene .place-scene__room > :nth-child(3) { --bed-x: 50; --bed-y: 60; }
+.garden-scene .place-scene__room > :nth-child(4) { --bed-x: 2; --bed-y: 82; }
+.garden-scene .place-scene__room > :nth-child(5) { --bed-x: 26; --bed-y: 82; }
+.garden-scene .place-scene__room > :nth-child(6) { --bed-x: 50; --bed-y: 82; }
 
 /* A place for a bed not bought yet: a patch of lawn marked out where the bed will stand. */
 .garden-plot {

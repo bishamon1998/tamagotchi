@@ -81,12 +81,12 @@ class GardenService {
         Instant now = clock.instant();
         wallets.lock(userId);
         SeedStore seeds = garden.lockSeeds(userId);
-        requireEmptyBed(userId, bed, gameDay(now));
+        requireEmptyBed(userId, bed, GameDay.of(now));
         if (seeds.count(kind) == 0) {
             throw conflict("No seeds of this kind");
         }
         garden.saveSeeds(userId, seeds.plus(kind, -1));
-        garden.plant(userId, new Plant(bed, kind.grow(random), kind, gameDay(now), 0, null));
+        garden.plant(userId, new Plant(bed, kind.grow(random), kind, GameDay.of(now), 0, null));
         return view(userId, now);
     }
 
@@ -96,9 +96,9 @@ class GardenService {
         Instant now = clock.instant();
         wallets.lock(userId);
         garden.lockSeeds(userId);
-        requireEmptyBed(userId, bed, gameDay(now));
+        requireEmptyBed(userId, bed, GameDay.of(now));
         wallets.spend(userId, vegetable.seedPrice(), CoinReason.SEEDS, vegetable.id(), now);
-        garden.plant(userId, new Plant(bed, vegetable, null, gameDay(now), 0, null));
+        garden.plant(userId, new Plant(bed, vegetable, null, GameDay.of(now), 0, null));
         return view(userId, now);
     }
 
@@ -106,7 +106,7 @@ class GardenService {
     @Transactional
     GardenView water(long userId, int bed) {
         Instant now = clock.instant();
-        LocalDate today = gameDay(now);
+        LocalDate today = GameDay.of(now);
         wallets.lock(userId);
         garden.lockSeeds(userId);
         requireBed(userId, bed);
@@ -132,7 +132,7 @@ class GardenService {
         wallets.lock(userId);
         garden.lockSeeds(userId);
         requireBed(userId, bed);
-        Plant plant = livingPlant(userId, bed, gameDay(now))
+        Plant plant = livingPlant(userId, bed, GameDay.of(now))
                 .filter(Plant::bloomed)
                 .orElseThrow(() -> conflict("Nothing to pick in this bed"));
         garden.addToBasket(userId, plant.crop());
@@ -140,17 +140,17 @@ class GardenService {
         return view(userId, now);
     }
 
-    /** Sells one flower or vegetable from the basket at the market, at that crop's price. */
+    /** Sells one flower, vegetable or mushroom from the basket at the market, at its price. */
     @Transactional
-    GardenView sell(long userId, Crop crop) {
+    GardenView sell(long userId, Produce produce) {
         Instant now = clock.instant();
         requireMarketOpen(userId, now);
         wallets.lock(userId);
         garden.lockSeeds(userId);
-        if (!garden.takeFromBasket(userId, crop)) {
-            throw conflict("No such crop in the basket");
+        if (!garden.takeFromBasket(userId, produce)) {
+            throw conflict("Nothing like this in the basket");
         }
-        wallets.grant(userId, crop.price(), CoinReason.FLOWERS, now);
+        wallets.grant(userId, produce.price(), CoinReason.FLOWERS, now);
         return view(userId, now);
     }
 
@@ -170,7 +170,7 @@ class GardenService {
 
     /** Hands out the free daily seed, clears dead plants and reads the garden. Call with the wallet locked. */
     private GardenView view(long userId, Instant now) {
-        LocalDate today = gameDay(now);
+        LocalDate today = GameDay.of(now);
         SeedStore seeds = garden.lockSeeds(userId);
         boolean freeSeed = !seeds.freeSeedTakenOn(today);
         if (freeSeed) {
@@ -222,9 +222,5 @@ class GardenService {
 
     private static ResponseStatusException conflict(String reason) {
         return new ResponseStatusException(HttpStatus.CONFLICT, reason);
-    }
-
-    private static LocalDate gameDay(Instant instant) {
-        return LocalDate.ofInstant(instant, PetRules.DAY_ZONE);
     }
 }

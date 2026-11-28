@@ -38,6 +38,13 @@ final class TesterSql {
             WHERE user_id = :userId
             """;
 
+    /** Moves the forest's day back one, so the next visit brings new mushrooms. */
+    static final String SKIP_FOREST_DAY = """
+            UPDATE forests
+            SET grown_day = grown_day - 1
+            WHERE user_id = :userId
+            """;
+
     /** Adds seeds, opening the garden first if the tester has never been there. */
     static final String ADD_SEEDS = """
             INSERT INTO gardens (user_id, common_seeds, rare_seeds, free_seed_day)
@@ -68,6 +75,9 @@ final class TesterSql {
     static final String DELETE_PLANTS = "DELETE FROM garden_plants WHERE user_id = :userId";
     static final String DELETE_DISCOVERED = "DELETE FROM discovered_flowers WHERE user_id = :userId";
     static final String DELETE_BASKET = "DELETE FROM garden_basket WHERE user_id = :userId";
+    static final String DELETE_FOREST = "DELETE FROM forests WHERE user_id = :userId";
+    static final String DELETE_MUSHROOMS = "DELETE FROM forest_mushrooms WHERE user_id = :userId";
+    static final String DELETE_DISCOVERED_MUSHROOMS = "DELETE FROM discovered_mushrooms WHERE user_id = :userId";
 
     private TesterSql() {
     }

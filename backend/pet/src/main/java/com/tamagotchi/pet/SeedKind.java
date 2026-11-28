@@ -24,14 +24,7 @@ enum SeedKind {
 
     /** Picks the flower this seed will grow into: first a rarity by the seed's odds, then a flower of that rarity. */
     Flower grow(RandomGenerator random) {
-        int roll = random.nextInt(100);
-        FlowerRarity[] rarities = FlowerRarity.values();
-        int index = 0;
-        while (index < rarities.length - 1 && roll >= odds[index]) {
-            roll -= odds[index];
-            index++;
-        }
-        var flowers = Flower.of(rarities[index]);
+        var flowers = Flower.of(Rarity.roll(odds, random));
         return flowers.get(random.nextInt(flowers.size()));
     }
 

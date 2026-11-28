@@ -1,0 +1,50 @@
+.forest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 16px 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.forest-card__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.forest-card__note,
+.forest-card__error {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+.forest-card__error {
+  color: var(--color-text);
+}
+
+.forest-card__book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--color-stage);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* A mushroom from the book, 26x36 pixel art at its own size. */
+.forest-card__book-icon {
+  width: 26px;
+  height: 36px;
+  image-rendering: pixelated;
+}

@@ -1,3 +1,5 @@
+import type { MushroomId, MushroomInfo } from "../forest/forest";
+
 /** Garden data as the backend sends it (GET /api/v1/garden and every garden action). */
 export type SeedKind = "common" | "rare";
 export type Stage = "seed" | "sprout" | "bud" | "bloom";
@@ -27,6 +29,8 @@ export type FlowerId = (typeof FLOWERS)[number]["id"];
 export type VegetableId = (typeof VEGETABLES)[number];
 /** Anything that grows in a bed. */
 export type CropId = FlowerId | VegetableId;
+/** Anything the basket holds and the market buys: crops from the garden and mushrooms from the forest. */
+export type ProduceId = CropId | MushroomId;
 
 /**
  * One crop in the catalogue: days of watering until it blooms or is ripe, what the market pays, what planting a
@@ -58,13 +62,15 @@ export type Garden = {
   freeSeed: boolean;
   prices: Record<SeedKind, number>;
   crops: CropInfo[];
+  /** The forest's catalogue, so the market can price the mushrooms in the basket. */
+  mushrooms: MushroomInfo[];
   /** Only the beds the user has; the garden has room for `maxBeds`. */
   beds: Bed[];
   /** What the next bed costs, or null when every bed is bought. */
   bedPrice: number | null;
   maxBeds: number;
-  /** Picked crops waiting to be sold (or, for flowers, put in the vase), and how many of each. */
-  basket: Partial<Record<CropId, number>>;
+  /** Picked crops and mushrooms waiting to be sold (or, for flowers, put in the vase), and how many of each. */
+  basket: Partial<Record<ProduceId, number>>;
   /** The flower in the vase at home, if any. */
   vase: FlowerId | null;
   discovered: FlowerId[];
@@ -74,8 +80,8 @@ export function rarityOf(flower: FlowerId): Rarity {
   return FLOWERS.find(({ id }) => id === flower)!.rarity;
 }
 
-export function isFlower(crop: CropId): crop is FlowerId {
-  return FLOWERS.some(({ id }) => id === crop);
+export function isFlower(produce: ProduceId): produce is FlowerId {
+  return FLOWERS.some(({ id }) => id === produce);
 }
 
 /** The crop's catalogue entry from the garden the backend sent. */

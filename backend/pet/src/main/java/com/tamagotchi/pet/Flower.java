@@ -11,31 +11,31 @@ import java.util.Optional;
  * line here, its art and its name in the Mini App.
  */
 enum Flower implements Crop {
-    DAISY(FlowerRarity.COMMON, 2, 6),
-    POPPY(FlowerRarity.COMMON, 2, 7),
-    TULIP(FlowerRarity.COMMON, 3, 9),
-    CORNFLOWER(FlowerRarity.COMMON, 3, 8),
-    BLUEBELL(FlowerRarity.COMMON, 3, 10),
-    SUNFLOWER(FlowerRarity.COMMON, 4, 12),
-    ROSE(FlowerRarity.UNCOMMON, 4, 22),
-    IRIS(FlowerRarity.UNCOMMON, 4, 20),
-    LAVENDER(FlowerRarity.UNCOMMON, 4, 21),
-    LILY(FlowerRarity.UNCOMMON, 5, 26),
-    PEONY(FlowerRarity.UNCOMMON, 5, 28),
-    LOTUS(FlowerRarity.RARE, 6, 70),
-    EDELWEISS(FlowerRarity.RARE, 7, 80);
+    DAISY(Rarity.COMMON, 2, 6),
+    POPPY(Rarity.COMMON, 2, 7),
+    TULIP(Rarity.COMMON, 3, 9),
+    CORNFLOWER(Rarity.COMMON, 3, 8),
+    BLUEBELL(Rarity.COMMON, 3, 10),
+    SUNFLOWER(Rarity.COMMON, 4, 12),
+    ROSE(Rarity.UNCOMMON, 4, 22),
+    IRIS(Rarity.UNCOMMON, 4, 20),
+    LAVENDER(Rarity.UNCOMMON, 4, 21),
+    LILY(Rarity.UNCOMMON, 5, 26),
+    PEONY(Rarity.UNCOMMON, 5, 28),
+    LOTUS(Rarity.RARE, 6, 70),
+    EDELWEISS(Rarity.RARE, 7, 80);
 
-    private final FlowerRarity rarity;
+    private final Rarity rarity;
     private final int growDays;
     private final int price;
 
-    Flower(FlowerRarity rarity, int growDays, int price) {
+    Flower(Rarity rarity, int growDays, int price) {
         this.rarity = rarity;
         this.growDays = growDays;
         this.price = price;
     }
 
-    FlowerRarity rarity() {
+    Rarity rarity() {
         return rarity;
     }
 
@@ -54,7 +54,7 @@ enum Flower implements Crop {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    static List<Flower> of(FlowerRarity rarity) {
+    static List<Flower> of(Rarity rarity) {
         return Arrays.stream(values()).filter(flower -> flower.rarity == rarity).toList();
     }
 

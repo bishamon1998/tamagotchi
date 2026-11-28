@@ -11,6 +11,6 @@ import java.util.Set;
  * flowers already discovered. {@code beds} is how many beds the user has; {@code today} is the game day the plants are
  * judged on; {@code marketOpen} is false while the pet sleeps.
  */
-record GardenView(int coins, int beds, boolean marketOpen, SeedStore seeds, boolean freeSeedGiven, List<Plant> plants, Map<Crop, Integer> basket,
+record GardenView(int coins, int beds, boolean marketOpen, SeedStore seeds, boolean freeSeedGiven, List<Plant> plants, Map<Produce, Integer> basket,
                   Flower vase, Set<Flower> discovered, LocalDate today) {
 }
