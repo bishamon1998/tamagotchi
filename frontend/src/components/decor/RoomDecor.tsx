@@ -8,7 +8,7 @@ type Props = { items: DecorItemId[]; prop: CareProp | null; vase: FlowerId | nul
 
 /**
  * The decor placed in the room, the vase with a flower from the garden, and, while the pet is cared for, the bowl,
- * treat or ball it is busy with. Goes into PetScene's decor layer.
+ * treat it is busy with. Goes into PetScene's decor layer.
  */
 export function RoomDecor({ items, prop, vase }: Props) {
   return (

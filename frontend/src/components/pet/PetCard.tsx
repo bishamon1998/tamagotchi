@@ -27,11 +27,10 @@ import { PencilIcon } from "../icons/PencilIcon";
 /** `demo` is a tester's request to show an animation now (see TesterPanel). */
 type Props = { initData: string; home: PetHome; text: Messages; demo?: PetDemo | null };
 
-/** What lies next to the pet while it reacts to care: food, a treat or its ball. */
+/** What lies next to the pet while it eats: food or a treat. */
 function careProp(reaction: PetReactionKind | undefined): CareProp | null {
   if (reaction === "feed") return "bowl";
   if (reaction === "treat") return "treat";
-  if (reaction === "play") return "ball";
   return null;
 }
 

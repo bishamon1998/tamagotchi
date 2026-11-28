@@ -56,7 +56,7 @@
   --height: 8px;
 }
 
-/* Food and the toy appear beside the pet while it eats or plays, to its right; the ball clears the pet so it shows. */
+/* Food appears beside the pet while it eats, to its right. */
 .room-decor--bowl {
   --x: 100px;
   --y: 76px;
@@ -64,25 +64,8 @@
   --height: 16px;
 }
 
-.room-decor--ball {
-  --x: 112px;
-  --y: 80px;
-  --width: 12px;
-  --height: 12px;
-  animation: room-decor-bounce 0.5s ease-in-out 2;
-}
 
-/* Bounces with the pet's hops, 6 room pixels up; a margin, not a transform, so the pixel art stays sharp. */
-@keyframes room-decor-bounce {
-  0%, 100% { margin-top: 0; }
-  45% { margin-top: calc(-6px * var(--pixel-scale)); }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .room-decor--ball {
-    animation: none;
-  }
-}
 
 /* A floor vase between the pet and the bookshelf, clear of the books (12x14 room pixels) holding a garden flower, which is drawn at the pet's scale like in
    the garden, its stem going into the vase. */

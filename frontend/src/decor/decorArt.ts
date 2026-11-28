@@ -5,7 +5,6 @@ import corgiPortrait from "../assets/decor/corgi-portrait.png";
 import seaPicture from "../assets/decor/sea-picture.png";
 import treat from "../assets/decor/treat.png";
 import foodBowl from "../assets/decor/food-bowl.png";
-import ball from "../assets/decor/ball.png";
 import vase from "../assets/decor/vase.png";
 import type { DecorItemId } from "./decor";
 
@@ -18,10 +17,10 @@ export const decorArt: Record<DecorItemId, string> = {
   "sea-picture": seaPicture,
 };
 
-/** Things that appear next to the pet while it is cared for: food, a treat or a toy. */
-export type CareProp = "bowl" | "treat" | "ball";
+/** Things that appear next to the pet while it is cared for: food or a treat. Its ball is drawn in its play frames. */
+export type CareProp = "bowl" | "treat";
 
-export const careArt: Record<CareProp, string> = { bowl: foodBowl, treat, ball };
+export const careArt: Record<CareProp, string> = { bowl: foodBowl, treat };
 
 /** The floor vase that holds a flower from the garden. */
 export const vaseArt = vase;

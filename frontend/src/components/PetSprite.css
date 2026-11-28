@@ -110,9 +110,19 @@
   --pet-hop: calc(-6px * var(--pet-scale));
 }
 
+/* Play: the corgi spots its ball, catches it, tosses it onto its head with a hop, then beams. */
 .pet-sprite--react-play {
-  background-image: url("../assets/pet/corgi-happy.png");
-  animation: pet-sprite-hop 0.5s 2;
+  background-image: url("../assets/pet/corgi-ball-1.png");
+  animation:
+    pet-sprite-ball 2.4s step-end,
+    pet-sprite-hop 0.5s 1.08s;
+}
+
+@keyframes pet-sprite-ball {
+  0% { background-image: url("../assets/pet/corgi-ball-1.png"); }
+  20% { background-image: url("../assets/pet/corgi-ball-2.png"); }
+  45% { background-image: url("../assets/pet/corgi-ball-3.png"); }
+  75%, 100% { background-image: url("../assets/pet/corgi-ball-4.png"); }
 }
 
 @keyframes pet-sprite-hop {
