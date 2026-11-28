@@ -115,8 +115,8 @@
 .pet-sprite--react-play {
   background-image: url("../assets/pet/corgi-play-01.png");
   animation:
-    pet-sprite-ball 2.76s step-end,
-    pet-sprite-hop 0.5s 1.14s;
+    pet-sprite-ball 1.8s step-end,
+    pet-sprite-hop 0.4s 0.74s;
 }
 
 @keyframes pet-sprite-ball {
