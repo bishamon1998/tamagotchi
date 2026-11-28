@@ -10,7 +10,7 @@ enum CoinReason {
     SEEDS,
     /** One more bed in the garden. */
     BED,
-    /** A bloomed flower picked in the garden. */
+    /** A flower or vegetable from the garden sold at the market. */
     FLOWERS,
     /** Coins a tester added to their own wallet with the tester tools. */
     TESTER

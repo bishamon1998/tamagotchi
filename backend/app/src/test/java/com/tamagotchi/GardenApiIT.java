@@ -23,8 +23,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * The garden through the Mini App API, backed by a real PostgreSQL: the free daily seed, buying and planting seeds,
- * daily watering, wilting and dying, blooming into the collection, picking flowers into the basket, selling them at
- * the market and putting one in the vase, and buying beds beyond the three free ones. Days pass by moving the
+ * daily watering, wilting and dying, blooming into the collection, vegetables planted by name, picking crops into the
+ * basket, selling them at the market at each crop's price and putting a flower in the vase, and buying beds beyond the three free ones. Days pass by moving the
  * stored days back. Each test uses its own user.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -33,7 +33,6 @@ class GardenApiIT {
 
     private static final String BOT_TOKEN = "789:garden-test";
     private static final FakeBotApi telegram = createTelegram();
-    private static final List<Integer> FLOWER_PRICES = List.of(8, 20, 60);
 
     @LocalServerPort
     private int port;
@@ -77,7 +76,7 @@ class GardenApiIT {
 
         JsonNode plant = garden.path("beds").get(0).path("plant");
         assertThat(plant.path("stage").asText()).isEqualTo("seed");
-        assertThat(plant.path("flower").isNull()).isTrue();
+        assertThat(plant.path("crop").isNull()).isTrue();
         assertThat(garden.path("seeds").path("common").asInt()).isZero();
         assertThat(status(6003, HttpMethod.POST, "/api/v1/garden/beds/1/plant/common")).isEqualTo(409);
     }
@@ -92,27 +91,68 @@ class GardenApiIT {
     }
 
     @Test
-    void aPlantGrowsOneStagePerWateredDayAndBloomsIntoTheCollection() throws IOException {
-        garden(6005);
-        call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/plant/common");
+    void aCarrotGrowsOneStagePerWateredDayAndRipensOnItsThirdDay() throws IOException {
+        setCoins(6005, 50);
+        call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/plant/carrot");
 
         JsonNode sprout = call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water");
         int secondWateringToday = status(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water");
         passDays(6005, 1);
         JsonNode bud = call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water");
         passDays(6005, 1);
-        JsonNode bloom = call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water");
+        JsonNode ripe = call(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water");
 
         assertThat(plant(sprout, 0).path("stage").asText()).isEqualTo("sprout");
         assertThat(plant(sprout, 0).path("wateredToday").asBoolean()).isTrue();
+        assertThat(plant(sprout, 0).path("waterings").asInt()).isEqualTo(1);
         assertThat(secondWateringToday).isEqualTo(409);
         assertThat(plant(bud, 0).path("stage").asText()).isEqualTo("bud");
-        assertThat(plant(bud, 0).path("flower").isNull()).isTrue();
-        String flower = plant(bloom, 0).path("flower").asText();
-        assertThat(plant(bloom, 0).path("stage").asText()).isEqualTo("bloom");
-        assertThat(flower).isNotEmpty();
-        assertThat(ids(bloom.path("discovered"))).containsExactly(flower);
+        assertThat(plant(ripe, 0).path("stage").asText()).isEqualTo("bloom");
+        assertThat(ripe.path("discovered")).isEmpty();
         assertThat(status(6005, HttpMethod.POST, "/api/v1/garden/beds/0/water")).isEqualTo(409);
+    }
+
+    @Test
+    void aFlowerStaysASecretUntilItBloomsIntoTheCollection() throws IOException {
+        garden(6016);
+        JsonNode planted = call(6016, HttpMethod.POST, "/api/v1/garden/beds/0/plant/common");
+        JsonNode watered = call(6016, HttpMethod.POST, "/api/v1/garden/beds/0/water");
+
+        String flower = growAFlower(6016, 0, false);
+
+        assertThat(plant(planted, 0).path("crop").isNull()).isTrue();
+        assertThat(plant(watered, 0).path("crop").isNull()).isTrue();
+        assertThat(cropInfo(garden(6016), flower).path("kind").asText()).isEqualTo("flower");
+        assertThat(ids(garden(6016).path("discovered"))).containsExactly(flower);
+    }
+
+    @Test
+    void aVegetableIsBoughtForItsBedAndKnownFromTheStart() throws IOException {
+        setCoins(6017, 10);
+
+        int pumpkinTooDear = status(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/pumpkin");
+        JsonNode planted = call(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/tomato");
+
+        assertThat(pumpkinTooDear).isEqualTo(409);
+        assertThat(status(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/peas")).isEqualTo(409);
+        assertThat(plant(planted, 1).path("crop").asText()).isEqualTo("tomato");
+        assertThat(planted.path("coins").asInt()).isZero();
+        assertThat(planted.path("seeds").path("common").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void everyCropHasItsOwnGrowthTimeAndPrice() throws IOException {
+        JsonNode crops = garden(6018).path("crops");
+
+        JsonNode peas = cropInfo(garden(6018), "peas");
+        JsonNode pumpkin = cropInfo(garden(6018), "pumpkin");
+        JsonNode daisy = cropInfo(garden(6018), "daisy");
+        assertThat(crops.size()).isGreaterThan(15);
+        assertThat(peas.path("growDays").asInt()).isLessThan(pumpkin.path("growDays").asInt());
+        assertThat(peas.path("price").asInt()).isLessThan(pumpkin.path("price").asInt());
+        assertThat(pumpkin.path("seedPrice").asInt()).isPositive();
+        assertThat(daisy.path("seedPrice").isNull()).isTrue();
+        assertThat(daisy.path("rarity").asText()).isEqualTo("common");
     }
 
     @Test
@@ -143,7 +183,7 @@ class GardenApiIT {
 
     @Test
     void pickingABloomPutsItInTheBasketAndFreesTheBed() throws IOException {
-        String flower = growAFlower(6008, 1);
+        String flower = growAFlower(6008, 1, true);
         int coins = garden(6008).path("coins").asInt();
 
         JsonNode picked = call(6008, HttpMethod.POST, "/api/v1/garden/beds/1/pick");
@@ -156,19 +196,19 @@ class GardenApiIT {
 
     @Test
     void theMarketBuysPickedFlowersByRarity() throws IOException {
-        String flower = growAFlower(6011, 0);
+        String flower = growAFlower(6011, 0, true);
         int coins = call(6011, HttpMethod.POST, "/api/v1/garden/beds/0/pick").path("coins").asInt();
 
         JsonNode sold = call(6011, HttpMethod.POST, "/api/v1/garden/basket/" + flower + "/sale");
 
-        assertThat(FLOWER_PRICES).contains(sold.path("coins").asInt() - coins);
+        assertThat(sold.path("coins").asInt() - coins).isEqualTo(cropInfo(sold, flower).path("price").asInt());
         assertThat(sold.path("basket").has(flower)).isFalse();
         assertThat(status(6011, HttpMethod.POST, "/api/v1/garden/basket/" + flower + "/sale")).isEqualTo(409);
     }
 
     @Test
     void aPickedFlowerCanGoInTheVaseAtHome() throws IOException {
-        String flower = growAFlower(6012, 2);
+        String flower = growAFlower(6012, 2, true);
         call(6012, HttpMethod.POST, "/api/v1/garden/beds/2/pick");
 
         JsonNode garden = call(6012, HttpMethod.PUT, "/api/v1/garden/vase/" + flower);
@@ -176,6 +216,23 @@ class GardenApiIT {
         assertThat(garden.path("vase").asText()).isEqualTo(flower);
         assertThat(garden.path("basket").has(flower)).isFalse();
         assertThat(status(6012, HttpMethod.PUT, "/api/v1/garden/vase/" + flower)).isEqualTo(409);
+    }
+
+    @Test
+    void aRipeVegetableSellsAtItsPriceButDoesNotGoInTheVase() throws IOException {
+        setCoins(6019, 4);
+        call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/plant/peas");
+        call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/water");
+        passDays(6019, 1);
+        call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/water");
+        JsonNode picked = call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/pick");
+
+        JsonNode sold = call(6019, HttpMethod.POST, "/api/v1/garden/basket/peas/sale");
+
+        assertThat(picked.path("basket").path("peas").asInt()).isEqualTo(1);
+        assertThat(sold.path("coins").asInt() - picked.path("coins").asInt())
+                .isEqualTo(cropInfo(sold, "peas").path("price").asInt());
+        assertThat(status(6019, HttpMethod.PUT, "/api/v1/garden/vase/peas")).isEqualTo(404);
     }
 
     @Test
@@ -225,19 +282,38 @@ class GardenApiIT {
     void rejectsUnknownBedsAndSeeds() {
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/beds/6/water")).isEqualTo(404);
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/seeds/golden/purchase")).isEqualTo(404);
+        assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/beds/0/plant/golden")).isEqualTo(404);
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/basket/dandelion/sale")).isEqualTo(404);
     }
 
-    /** Plants the free seed in the bed and waters it over three days until it blooms; returns the flower. */
-    private String growAFlower(long userId, int bed) throws IOException {
-        garden(userId);
-        call(userId, HttpMethod.POST, "/api/v1/garden/beds/" + bed + "/plant/common");
-        call(userId, HttpMethod.POST, "/api/v1/garden/beds/" + bed + "/water");
-        passDays(userId, 1);
-        call(userId, HttpMethod.POST, "/api/v1/garden/beds/" + bed + "/water");
-        passDays(userId, 1);
-        JsonNode bloom = call(userId, HttpMethod.POST, "/api/v1/garden/beds/" + bed + "/water");
-        return plant(bloom, bed).path("flower").asText();
+    /**
+     * Waters the plant in the bed once a day until it blooms, however many days its flower takes; returns the flower.
+     * With {@code plant} it first plants the free seed there.
+     */
+    private String growAFlower(long userId, int bed, boolean plant) throws IOException {
+        if (plant) {
+            garden(userId);
+            call(userId, HttpMethod.POST, "/api/v1/garden/beds/" + bed + "/plant/common");
+        }
+        JsonNode garden = garden(userId);
+        while (!plant(garden, bed).path("stage").asText().equals("bloom")) {
+            if (!plant(garden, bed).path("wateredToday").asBoolean()) {
+                garden = call(userId, HttpMethod.POST, "/api/v1/garden/beds/" + bed + "/water");
+            } else {
+                passDays(userId, 1);
+                garden = garden(userId);
+            }
+        }
+        return plant(garden, bed).path("crop").asText();
+    }
+
+    private static JsonNode cropInfo(JsonNode garden, String id) {
+        for (JsonNode crop : garden.path("crops")) {
+            if (crop.path("id").asText().equals(id)) {
+                return crop;
+            }
+        }
+        throw new AssertionError("No crop " + id);
     }
 
     private JsonNode garden(long userId) throws IOException {

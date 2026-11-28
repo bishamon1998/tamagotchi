@@ -4,19 +4,31 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * A plant in a bed: the flower it will be (hidden until it blooms), the seed it came from, the game day it was
- * planted, how many days it was watered and the last of them ({@code null} if never).
+ * A plant in a bed: the crop it will be (a flower stays hidden until it blooms), the seed packet it came from
+ * ({@code null} for a vegetable, which is planted by name), the game day it was planted, how many days it was watered
+ * and the last of them ({@code null} if never).
  */
-record Plant(int bed, Flower flower, SeedKind seed, LocalDate plantedDay, int waterings, LocalDate lastWateredDay) {
+record Plant(int bed, Crop crop, SeedKind seed, LocalDate plantedDay, int waterings, LocalDate lastWateredDay) {
 
+    /**
+     * Seed until the first watering, sprout for the first half of its growth (so even a two-day crop shows one), bud for
+     * the rest, then bloom.
+     */
     enum Stage { SEED, SPROUT, BUD, BLOOM }
 
     Stage stage() {
-        return Stage.values()[Math.min(waterings, GardenRules.WATERINGS_TO_BLOOM)];
+        if (bloomed()) {
+            return Stage.BLOOM;
+        }
+        if (waterings == 0) {
+            return Stage.SEED;
+        }
+        return waterings * 2 <= crop.growDays() ? Stage.SPROUT : Stage.BUD;
     }
 
+    /** Bloomed for a flower, ripe for a vegetable. */
     boolean bloomed() {
-        return waterings >= GardenRules.WATERINGS_TO_BLOOM;
+        return waterings >= crop.growDays();
     }
 
     boolean wateredOn(LocalDate day) {
@@ -29,7 +41,7 @@ record Plant(int bed, Flower flower, SeedKind seed, LocalDate plantedDay, int wa
         return (int) Math.max(0, ChronoUnit.DAYS.between(since, today) - 1);
     }
 
-    /** A bloomed flower needs no more water; anything else wilts and then dies when it stays dry. */
+    /** A bloomed crop needs no more water; anything else wilts and then dies when it stays dry. */
     boolean wilting(LocalDate today) {
         return !bloomed() && dryDays(today) >= GardenRules.DRY_DAYS_TO_WILT;
     }
@@ -39,6 +51,6 @@ record Plant(int bed, Flower flower, SeedKind seed, LocalDate plantedDay, int wa
     }
 
     Plant wateredToday(LocalDate today) {
-        return new Plant(bed, flower, seed, plantedDay, waterings + 1, today);
+        return new Plant(bed, crop, seed, plantedDay, waterings + 1, today);
     }
 }

@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -42,14 +43,18 @@ class TesterRepository {
         jdbc.sql(TesterSql.ADD_SEEDS).param("userId", userId).param("common", common).param("rare", rare).update();
     }
 
-    /** Every plant blooms now and its flower is discovered. */
+    /** Every plant blooms or ripens now and every flower among them is discovered. */
     void bloomAll(long userId, LocalDate today, Instant now) {
         jdbc.sql(TesterSql.BLOOM_ALL)
                 .param("userId", userId)
-                .param("waterings", GardenRules.WATERINGS_TO_BLOOM)
+                .param("waterings", Crop.longestGrowth())
                 .param("today", Date.valueOf(today))
                 .update();
-        jdbc.sql(TesterSql.DISCOVER_BLOOMING).param("userId", userId).param("now", Timestamp.from(now)).update();
+        jdbc.sql(TesterSql.DISCOVER_BLOOMING)
+                .param("userId", userId)
+                .param("now", Timestamp.from(now))
+                .param("flowers", Arrays.stream(Flower.values()).map(Flower::id).toList())
+                .update();
     }
 
     private void run(List<String> statements, long userId) {

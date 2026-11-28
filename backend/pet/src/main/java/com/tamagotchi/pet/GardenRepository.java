@@ -7,8 +7,9 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +18,7 @@ import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Stores each user's seeds, vase, beds, basket of picked flowers and the flowers they have discovered. */
+/** Stores each user's seeds, vase, beds, basket of picked crops and the flowers they have discovered. */
 @Repository
 class GardenRepository {
 
@@ -63,8 +64,8 @@ class GardenRepository {
         jdbc.sql(GardenSql.PLANT)
                 .param("userId", userId)
                 .param("bed", plant.bed())
-                .param("flower", plant.flower().id())
-                .param("seed", plant.seed().id())
+                .param("crop", plant.crop().id())
+                .param("seed", plant.seed() == null ? null : plant.seed().id(), Types.VARCHAR)
                 .param("plantedDay", Date.valueOf(plant.plantedDay()))
                 .update();
     }
@@ -110,32 +111,33 @@ class GardenRepository {
         jdbc.sql(GardenSql.SET_VASE).param("userId", userId).param("flower", flower.id()).update();
     }
 
-    /** Picked flowers in the basket and how many of each. */
-    Map<Flower, Integer> basket(long userId) {
-        Map<Flower, Integer> basket = new EnumMap<>(Flower.class);
+    /** Picked crops in the basket and how many of each, in catalogue order: flowers first, then vegetables. */
+    Map<Crop, Integer> basket(long userId) {
+        Map<String, Integer> counts = new HashMap<>();
         jdbc.sql(GardenSql.FIND_BASKET)
                 .param("userId", userId)
-                .query((row, rowNumber) -> Map.entry(row.getString("flower"), row.getInt("count")))
+                .query((row, rowNumber) -> Map.entry(row.getString("crop"), row.getInt("count")))
                 .list()
-                .forEach(entry -> Flower.byId(entry.getKey())
-                        .ifPresent(flower -> basket.put(flower, entry.getValue())));
+                .forEach(entry -> counts.put(entry.getKey(), entry.getValue()));
+        Map<Crop, Integer> basket = new LinkedHashMap<>();
+        Crop.all().filter(crop -> counts.containsKey(crop.id())).forEach(crop -> basket.put(crop, counts.get(crop.id())));
         return basket;
     }
 
-    void addToBasket(long userId, Flower flower) {
-        jdbc.sql(GardenSql.ADD_TO_BASKET).param("userId", userId).param("flower", flower.id()).update();
+    void addToBasket(long userId, Crop crop) {
+        jdbc.sql(GardenSql.ADD_TO_BASKET).param("userId", userId).param("crop", crop.id()).update();
     }
 
-    /** Takes one of the flower out of the basket; false when there is none. */
-    boolean takeFromBasket(long userId, Flower flower) {
-        return jdbc.sql(GardenSql.TAKE_FROM_BASKET).param("userId", userId).param("flower", flower.id()).update() == 1;
+    /** Takes one of the crop out of the basket; false when there is none. */
+    boolean takeFromBasket(long userId, Crop crop) {
+        return jdbc.sql(GardenSql.TAKE_FROM_BASKET).param("userId", userId).param("crop", crop.id()).update() == 1;
     }
 
     private static Plant plant(ResultSet row, int rowNumber) throws SQLException {
         return new Plant(
                 row.getInt("bed"),
-                Flower.byId(row.getString("flower")).orElseThrow(),
-                SeedKind.byId(row.getString("seed")).orElseThrow(),
+                Crop.byId(row.getString("crop")).orElseThrow(),
+                row.getString("seed") == null ? null : SeedKind.byId(row.getString("seed")).orElseThrow(),
                 row.getDate("planted_day").toLocalDate(),
                 row.getInt("waterings"),
                 toDay(row.getDate("last_watered_day")));
