@@ -1,7 +1,7 @@
 import "./GardenCard.css";
 import { useState } from "react";
 import type { Messages } from "../../i18n/messages";
-import { FLOWERS, type Bed, type FlowerId } from "../../garden/garden";
+import { FLOWERS, isFlower, type Bed, type FlowerId } from "../../garden/garden";
 import { useGarden } from "../../garden/useGarden";
 import { bedStatus } from "../../garden/bedStatus";
 import type { PetState } from "../../pet/petNeeds";
@@ -36,9 +36,11 @@ export function GardenCard({ initData, pet, text }: Props) {
   }
 
   const bed = selected === null ? null : garden.beds[selected];
-  const bedLabel = (item: Bed) => `${words.bed(item.bed + 1)}: ${bedStatus(words, item)}`;
+  const bedLabel = (item: Bed) => `${words.bed(item.bed + 1)}: ${bedStatus(words, item, garden)}`;
   const pickBed = (item: Bed) => {
-    setPicked(item.plant?.flower ?? null);
+    // Only a flower is shown up close: a vegetable was known from the start.
+    const crop = item.plant?.crop;
+    setPicked(crop && isFlower(crop) ? crop : null);
     pick(item.bed);
   };
 
@@ -65,7 +67,7 @@ export function GardenCard({ initData, pet, text }: Props) {
         <BedActions
           text={words}
           bed={bed}
-          seeds={garden.seeds}
+          garden={garden}
           disabled={pending}
           onPlant={(kind) => plant(bed.bed, kind)}
           onWater={() => {

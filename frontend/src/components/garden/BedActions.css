@@ -42,3 +42,59 @@
   font-size: 13px;
   text-align: center;
 }
+
+.bed-actions__heading {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Vegetables to plant: a row of small cards, two or three across on a phone. */
+.bed-actions__vegetables {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bed-actions__vegetable {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--color-stage);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bed-actions__vegetable:disabled {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.bed-actions__vegetable:disabled .bed-actions__vegetable-image {
+  opacity: 0.5;
+}
+
+.bed-actions__vegetable-image {
+  width: 39px;
+  height: 54px;
+  image-rendering: pixelated;
+}
+
+.bed-actions__vegetable-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.bed-actions__vegetable-terms {
+  font-size: 12px;
+  text-align: center;
+}

@@ -2,7 +2,7 @@ import type { CareResult, PetAction, PetState } from "./pet/petNeeds";
 import type { PetHome } from "./pet/petHome";
 import type { Wallet } from "./pet/wallet";
 import type { DecorItemId, DecorShop } from "./decor/decor";
-import type { FlowerId, Garden, SeedKind } from "./garden/garden";
+import type { CropId, FlowerId, Garden, SeedKind, VegetableId } from "./garden/garden";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -83,7 +83,7 @@ export function buyBed(initData: string): Promise<Garden> {
 }
 
 /** Plants a seed in an empty bed; what it grows into shows only when it blooms. */
-export function plantSeed(initData: string, bed: number, kind: SeedKind): Promise<Garden> {
+export function plantSeed(initData: string, bed: number, kind: SeedKind | VegetableId): Promise<Garden> {
   return request(`/api/v1/garden/beds/${bed}/plant/${kind}`, initData, "POST");
 }
 
@@ -97,9 +97,9 @@ export function pickFlower(initData: string, bed: number): Promise<Garden> {
   return request(`/api/v1/garden/beds/${bed}/pick`, initData, "POST");
 }
 
-/** Sells one picked flower at the market. */
-export function sellFlower(initData: string, flower: FlowerId): Promise<Garden> {
-  return request(`/api/v1/garden/basket/${flower}/sale`, initData, "POST");
+/** Sells one picked flower or vegetable at the market. */
+export function sellCrop(initData: string, crop: CropId): Promise<Garden> {
+  return request(`/api/v1/garden/basket/${crop}/sale`, initData, "POST");
 }
 
 /** Puts one picked flower in the vase at home. */

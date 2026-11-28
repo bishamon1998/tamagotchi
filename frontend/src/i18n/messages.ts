@@ -1,5 +1,5 @@
 import type { DecorItemId } from "../decor/decor";
-import type { FlowerId, Rarity, Stage } from "../garden/garden";
+import type { FlowerId, Rarity, Stage, VegetableId } from "../garden/garden";
 
 const englishPlural = new Intl.PluralRules("en");
 const russianPlural = new Intl.PluralRules("ru");
@@ -93,6 +93,10 @@ export const messages = {
       stages: { seed: "A seed", sprout: "A sprout", bud: "A bud", bloom: "In bloom" } satisfies Record<Stage, string>,
       wilting: "Wilting! Water it today or it dies.",
       bloomed: (flower: string) => `${flower} bloomed!`,
+      ripe: (vegetable: string) => `${vegetable} is ripe!`,
+      growing: (crop: string, stage: string, done: number, total: number) => `${crop}: ${stage.toLowerCase()}, day ${done} of ${total}`,
+      vegetablesTitle: "Or plant a vegetable",
+      vegetableTerms: (seedPrice: number, days: number, price: number) => `${coinsEn(seedPrice)}, ${countEn(days, "day", "days")}, sells for ${price}`,
       plant: { common: (count: number) => `Plant a common seed (${count})`, rare: (count: number) => `Plant a rare seed (${count})` },
       water: "Water",
       watered: "Watered today",
@@ -118,9 +122,19 @@ export const messages = {
         iris: "Iris",
         lily: "Lily",
         peony: "Peony",
+        lavender: "Lavender",
         lotus: "Lotus",
         edelweiss: "Edelweiss",
       } satisfies Record<FlowerId, string>,
+      vegetables: {
+        peas: "Peas",
+        carrot: "Carrot",
+        cabbage: "Cabbage",
+        tomato: "Tomato",
+        eggplant: "Eggplant",
+        corn: "Corn",
+        pumpkin: "Pumpkin",
+      } satisfies Record<VegetableId, string>,
       facts: {
         daisy: "Its name comes from \"day's eye\": it opens at dawn and closes at night.",
         tulip: "In 17th-century Holland a rare tulip bulb could cost as much as a house.",
@@ -132,6 +146,7 @@ export const messages = {
         iris: "It is named after Iris, the Greek goddess of the rainbow.",
         lily: "Lily pollen stains so strongly that florists snip it off.",
         peony: "A peony can bloom in the same spot for decades.",
+        lavender: "Its name comes from the Latin for \"to wash\": Romans scented their baths with it.",
         lotus: "Its leaves shed water and dirt, so they always stay clean.",
         edelweiss: "It grows high in the Alps; woolly hairs shield it from cold and sun.",
       } satisfies Record<FlowerId, string>,
@@ -229,6 +244,10 @@ export const messages = {
       stages: { seed: "Семечко", sprout: "Росток", bud: "Бутон", bloom: "Цветёт" } satisfies Record<Stage, string>,
       wilting: "Вянет! Полей сегодня, иначе погибнет.",
       bloomed: (flower: string) => `Распустился цветок: ${flower}!`,
+      ripe: (vegetable: string) => `Созрело: ${vegetable}!`,
+      growing: (crop: string, stage: string, done: number, total: number) => `${crop}: ${stage.toLowerCase()}, день ${done} из ${total}`,
+      vegetablesTitle: "Или посади овощ",
+      vegetableTerms: (seedPrice: number, days: number, price: number) => `${coinsRu(seedPrice)}, ${countRu(days, "день", "дня", "дней")}, продашь за ${price}`,
       plant: { common: (count: number) => `Посадить обычное (${count})`, rare: (count: number) => `Посадить редкое (${count})` },
       water: "Полить",
       watered: "Полито сегодня",
@@ -254,9 +273,19 @@ export const messages = {
         iris: "Ирис",
         lily: "Лилия",
         peony: "Пион",
+        lavender: "Лаванда",
         lotus: "Лотос",
         edelweiss: "Эдельвейс",
       } satisfies Record<FlowerId, string>,
+      vegetables: {
+        peas: "Горох",
+        carrot: "Морковь",
+        cabbage: "Капуста",
+        tomato: "Помидор",
+        eggplant: "Баклажан",
+        corn: "Кукуруза",
+        pumpkin: "Тыква",
+      } satisfies Record<VegetableId, string>,
       facts: {
         daisy: "Отвар ромашки пьют веками: он успокаивает и согревает.",
         tulip: "В Голландии XVII века редкая луковица тюльпана стоила как дом.",
@@ -268,6 +297,7 @@ export const messages = {
         iris: "Назван в честь Ириды, греческой богини радуги.",
         lily: "Пыльца лилии так пачкает, что флористы её срезают.",
         peony: "Пион может цвести на одном месте десятки лет.",
+        lavender: "Её имя от латинского «мыть»: римляне добавляли лаванду в ванны.",
         lotus: "Листья лотоса отталкивают воду и грязь, поэтому всегда чистые.",
         edelweiss: "Растёт высоко в Альпах, пушистые волоски берегут его от холода и солнца.",
       } satisfies Record<FlowerId, string>,

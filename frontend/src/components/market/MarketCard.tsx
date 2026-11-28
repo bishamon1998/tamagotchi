@@ -1,7 +1,8 @@
 import "./MarketCard.css";
 import type { Messages } from "../../i18n/messages";
-import { FLOWERS, rarityOf, type FlowerId } from "../../garden/garden";
-import { flowerImage } from "../../garden/gardenArt";
+import { cropInfo, isFlower, type CropId } from "../../garden/garden";
+import { cropImage } from "../../garden/gardenArt";
+import { cropName } from "../../garden/bedStatus";
 import { useGarden } from "../../garden/useGarden";
 import { CoinBalance } from "../coins/CoinBalance";
 import { PixelStage } from "../PixelStage";
@@ -9,7 +10,7 @@ import { MarketScene } from "./MarketScene";
 
 type Props = { initData: string; text: Messages };
 
-/** The market: sell picked flowers for coins or take one home for the vase, and buy seeds. */
+/** The market: sell picked flowers and vegetables for coins or take a flower home for the vase, and buy seeds. */
 export function MarketCard({ initData, text }: Props) {
   const { garden, pending, failed, buy, sell, putInVase } = useGarden(initData);
   const words = text.market;
@@ -22,7 +23,7 @@ export function MarketCard({ initData, text }: Props) {
     );
   }
 
-  const picked = FLOWERS.map(({ id }) => id).filter((id) => (garden.basket[id] ?? 0) > 0);
+  const picked = garden.crops.map(({ id }) => id).filter((id) => (garden.basket[id] ?? 0) > 0);
   const vase = garden.vase ? text.garden.flowers[garden.vase] : null;
 
   return (
@@ -43,11 +44,11 @@ export function MarketCard({ initData, text }: Props) {
             key={flower}
             flower={flower}
             count={garden.basket[flower] ?? 0}
-            price={garden.flowerPrices[rarityOf(flower)]}
+            price={cropInfo(garden, flower).price}
             text={text}
             disabled={pending}
             onSell={() => sell(flower)}
-            onVase={() => putInVase(flower)}
+            onVase={isFlower(flower) ? () => putInVase(flower) : null}
           />
         ))}
       </ul>
@@ -69,24 +70,25 @@ export function MarketCard({ initData, text }: Props) {
 }
 
 type RowProps = {
-  flower: FlowerId;
+  flower: CropId;
   count: number;
   price: number;
   text: Messages;
   disabled: boolean;
   onSell: () => void;
-  onVase: () => void;
+  /** Null for a vegetable: only flowers go in the vase. */
+  onVase: (() => void) | null;
 };
 
-/** One kind of picked flower in the basket: how many, and what to do with one of them. */
+/** One kind of picked crop in the basket: how many, and what to do with one of them. */
 function BasketRow({ flower, count, price, text, disabled, onSell, onVase }: RowProps) {
   return (
     <li className="market-card__flower">
-      <img className="market-card__image" src={flowerImage(flower)} alt="" />
-      <span className="market-card__name">{text.market.count(text.garden.flowers[flower], count)}</span>
+      <img className="market-card__image" src={cropImage(flower)} alt="" />
+      <span className="market-card__name">{text.market.count(cropName(text.garden, flower), count)}</span>
       <div className="market-card__actions">
         <button type="button" disabled={disabled} onClick={onSell}>{text.market.sell(price)}</button>
-        <button type="button" disabled={disabled} onClick={onVase}>{text.market.toVase}</button>
+        {onVase && <button type="button" disabled={disabled} onClick={onVase}>{text.market.toVase}</button>}
       </div>
     </li>
   );

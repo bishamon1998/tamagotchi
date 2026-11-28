@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { buyBed, buySeed, fetchGarden, pickFlower, plantSeed, putInVase, sellFlower, waterBed } from "../api";
-import type { FlowerId, Garden, SeedKind } from "./garden";
+import { buyBed, buySeed, fetchGarden, pickFlower, plantSeed, putInVase, sellCrop, waterBed } from "../api";
+import type { CropId, FlowerId, Garden, SeedKind, VegetableId } from "./garden";
 
 /** The garden and its actions. One action at a time; each answer is the whole new garden. */
 export function useGarden(initData: string) {
@@ -35,10 +35,10 @@ export function useGarden(initData: string) {
     failed,
     buy: (kind: SeedKind) => run(() => buySeed(initData, kind)),
     buyBed: () => run(() => buyBed(initData)),
-    plant: (bed: number, kind: SeedKind) => run(() => plantSeed(initData, bed, kind)),
+    plant: (bed: number, kind: SeedKind | VegetableId) => run(() => plantSeed(initData, bed, kind)),
     water: (bed: number) => run(() => waterBed(initData, bed)),
     pick: (bed: number) => run(() => pickFlower(initData, bed)),
-    sell: (flower: FlowerId) => run(() => sellFlower(initData, flower)),
+    sell: (crop: CropId) => run(() => sellCrop(initData, crop)),
     putInVase: (flower: FlowerId) => run(() => putInVase(initData, flower)),
   };
 }
