@@ -2,6 +2,10 @@
    fractional screen scaling rounds pixel columns differently per frame and the pet seems to change width.
    It is drawn at the pet scale, a third smaller than the room, with pixelated scaling so pixels stay square. */
 .pet-sprite {
+  /* Hops move it with `top`, not a transform: browsers draw transform animations on a separate layer and smooth the
+     picture there, which blurs the pixel art while it moves. */
+  position: relative;
+  top: 0;
   display: block;
   width: calc(76px * var(--pet-scale));
   height: calc(70px * var(--pet-scale));
@@ -113,15 +117,15 @@
 
 @keyframes pet-sprite-hop {
   0% {
-    transform: translateY(0);
+    top: 0;
     animation-timing-function: ease-out;
   }
   45% {
-    transform: translateY(var(--pet-hop));
+    top: var(--pet-hop);
     animation-timing-function: ease-in;
   }
   100% {
-    transform: translateY(0);
+    top: 0;
   }
 }
 

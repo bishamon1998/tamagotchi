@@ -72,10 +72,10 @@
   animation: room-decor-bounce 0.5s ease-in-out 2;
 }
 
-/* Bounces with the pet's hops, 6 room pixels up. */
+/* Bounces with the pet's hops, 6 room pixels up; a margin, not a transform, so the pixel art stays sharp. */
 @keyframes room-decor-bounce {
-  0%, 100% { translate: 0 0; }
-  45% { translate: 0 calc(-6px * var(--pixel-scale)); }
+  0%, 100% { margin-top: 0; }
+  45% { margin-top: calc(-6px * var(--pixel-scale)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
