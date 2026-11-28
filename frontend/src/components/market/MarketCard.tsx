@@ -1,6 +1,7 @@
 import "./MarketCard.css";
 import type { Messages } from "../../i18n/messages";
 import { VEGETABLES, cropInfo, isFlower, type ProduceId } from "../../garden/garden";
+import { vegetableTerms } from "../../garden/vegetableTerms";
 import { cropName } from "../../garden/bedStatus";
 import { VegetableCard, VegetableCards } from "../garden/VegetableCard";
 import { basketItems, produceImage, produceName, producePrice } from "../../market/produce";
@@ -17,7 +18,7 @@ type Props = { initData: string; text: Messages };
  * seed packets and vegetable seeds.
  */
 export function MarketCard({ initData, text }: Props) {
-  const { garden, pending, failed, buy, sell, putInVase } = useGarden(initData);
+  const { garden, pending, failed, buy, buySupply, sell, putInVase } = useGarden(initData);
   const words = text.market;
 
   if (!garden) {
@@ -84,13 +85,23 @@ export function MarketCard({ initData, text }: Props) {
           {text.garden.buy.rare(garden.prices.rare)}
         </button>
       </div>
+      <h3 className="market-card__section">{words.supplies}</h3>
+      <div className="market-card__shop">
+        <button type="button" disabled={pending || garden.coins < garden.supplies.trellisPrice} onClick={() => buySupply("trellis")}>
+          {words.trellis(garden.supplies.trellisPrice, garden.supplies.trellises)}
+        </button>
+        <button type="button" disabled={pending || garden.coins < garden.supplies.compostPrice} onClick={() => buySupply("compost")}>
+          {words.compost(garden.supplies.compostPrice, garden.supplies.compost)}
+        </button>
+      </div>
+
       <h3 className="market-card__section">{words.vegetableSeeds}</h3>
       <VegetableCards>
         {VEGETABLES.map((vegetable) => {
           const info = cropInfo(garden, vegetable);
           const seedPrice = info.seedPrice ?? 0;
           const owned = garden.vegetableSeeds[vegetable] ?? 0;
-          const terms = text.garden.vegetableTerms(seedPrice, info.growDays, info.price);
+          const terms = vegetableTerms(text.garden, info, text.garden.vegetableTerms(seedPrice, info.growDays, info.price));
           return (
             <VegetableCard
               key={vegetable}

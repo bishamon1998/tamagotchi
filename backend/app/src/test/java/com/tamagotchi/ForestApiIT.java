@@ -47,6 +47,8 @@ class ForestApiIT {
     static void telegramProperties(DynamicPropertyRegistry registry) {
         registry.add("telegram.bot-token", () -> BOT_TOKEN);
         registry.add("telegram.api-url", telegram::url);
+        // No rain, so watering behaves the same whatever the day; rain has its own test.
+        registry.add("weather.rain-chance", () -> 0);
     }
 
     @Test

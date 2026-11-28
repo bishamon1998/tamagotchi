@@ -3,6 +3,9 @@ import type { PetHome } from "./pet/petHome";
 import type { Wallet } from "./pet/wallet";
 import type { DecorItemId, DecorShop } from "./decor/decor";
 import type { FlowerId, Garden, ProduceId, SeedKind, VegetableId } from "./garden/garden";
+
+/** Garden supplies sold at the market. */
+export type Supply = "trellis" | "compost";
 import type { Forest } from "./forest/forest";
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -76,6 +79,26 @@ export function fetchGarden(initData: string): Promise<Garden> {
 
 export function buySeed(initData: string, kind: SeedKind | VegetableId): Promise<Garden> {
   return request(`/api/v1/garden/seeds/${kind}/purchase`, initData, "POST");
+}
+
+/** Buys the greenhouse, which opens its own beds. */
+export function buyGreenhouse(initData: string): Promise<Garden> {
+  return request("/api/v1/garden/greenhouse/purchase", initData, "POST");
+}
+
+/** Buys a trellis or a bag of compost at the market. */
+export function buySupply(initData: string, supply: Supply): Promise<Garden> {
+  return request(`/api/v1/garden/supplies/${supply}/purchase`, initData, "POST");
+}
+
+/** Puts one of the user's trellises on the bed, for good. */
+export function putTrellis(initData: string, bed: number): Promise<Garden> {
+  return request(`/api/v1/garden/beds/${bed}/trellis`, initData, "POST");
+}
+
+/** Gives the plant in the bed its compost: one more day of growth. */
+export function compostBed(initData: string, bed: number): Promise<Garden> {
+  return request(`/api/v1/garden/beds/${bed}/compost`, initData, "POST");
 }
 
 /** Buys the next bed in the garden. */

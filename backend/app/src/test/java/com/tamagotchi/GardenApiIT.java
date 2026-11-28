@@ -44,6 +44,8 @@ class GardenApiIT {
     static void telegramProperties(DynamicPropertyRegistry registry) {
         registry.add("telegram.bot-token", () -> BOT_TOKEN);
         registry.add("telegram.api-url", telegram::url);
+        // No rain, so watering behaves the same whatever the day; rain has its own test.
+        registry.add("weather.rain-chance", () -> 0);
     }
 
     @Test
@@ -132,16 +134,16 @@ class GardenApiIT {
         setCoins(6017, 10);
 
         int pumpkinTooDear = status(6017, HttpMethod.POST, "/api/v1/garden/seeds/pumpkin/purchase");
-        JsonNode bought = call(6017, HttpMethod.POST, "/api/v1/garden/seeds/tomato/purchase");
+        JsonNode bought = call(6017, HttpMethod.POST, "/api/v1/garden/seeds/carrot/purchase");
         int peasWithoutSeed = status(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/peas");
-        JsonNode planted = call(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/tomato");
+        JsonNode planted = call(6017, HttpMethod.POST, "/api/v1/garden/beds/1/plant/carrot");
 
         assertThat(pumpkinTooDear).isEqualTo(409);
-        assertThat(bought.path("coins").asInt()).isZero();
-        assertThat(bought.path("vegetableSeeds").path("tomato").asInt()).isEqualTo(1);
+        assertThat(bought.path("coins").asInt()).isEqualTo(4);
+        assertThat(bought.path("vegetableSeeds").path("carrot").asInt()).isEqualTo(1);
         assertThat(peasWithoutSeed).isEqualTo(409);
-        assertThat(plant(planted, 1).path("crop").asText()).isEqualTo("tomato");
-        assertThat(planted.path("vegetableSeeds").has("tomato")).isFalse();
+        assertThat(plant(planted, 1).path("crop").asText()).isEqualTo("carrot");
+        assertThat(planted.path("vegetableSeeds").has("carrot")).isFalse();
         assertThat(planted.path("seeds").path("common").asInt()).isEqualTo(1);
     }
 
@@ -226,19 +228,19 @@ class GardenApiIT {
     @Test
     void aRipeVegetableSellsAtItsPriceButDoesNotGoInTheVase() throws IOException {
         setCoins(6019, 4);
-        call(6019, HttpMethod.POST, "/api/v1/garden/seeds/peas/purchase");
-        call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/plant/peas");
+        call(6019, HttpMethod.POST, "/api/v1/garden/seeds/radish/purchase");
+        call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/plant/radish");
         call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/water");
         passDays(6019, 1);
         call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/water");
         JsonNode picked = call(6019, HttpMethod.POST, "/api/v1/garden/beds/0/pick");
 
-        JsonNode sold = call(6019, HttpMethod.POST, "/api/v1/garden/basket/peas/sale");
+        JsonNode sold = call(6019, HttpMethod.POST, "/api/v1/garden/basket/radish/sale");
 
-        assertThat(picked.path("basket").path("peas").asInt()).isEqualTo(1);
+        assertThat(picked.path("basket").path("radish").asInt()).isEqualTo(1);
         assertThat(sold.path("coins").asInt() - picked.path("coins").asInt())
-                .isEqualTo(cropInfo(sold, "peas").path("price").asInt());
-        assertThat(status(6019, HttpMethod.PUT, "/api/v1/garden/vase/peas")).isEqualTo(404);
+                .isEqualTo(cropInfo(sold, "radish").path("price").asInt());
+        assertThat(status(6019, HttpMethod.PUT, "/api/v1/garden/vase/radish")).isEqualTo(404);
     }
 
     @Test
@@ -305,7 +307,7 @@ class GardenApiIT {
 
     @Test
     void rejectsUnknownBedsAndSeeds() {
-        assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/beds/6/water")).isEqualTo(404);
+        assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/beds/9/water")).isEqualTo(404);
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/seeds/golden/purchase")).isEqualTo(404);
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/beds/0/plant/golden")).isEqualTo(404);
         assertThat(status(6010, HttpMethod.POST, "/api/v1/garden/basket/dandelion/sale")).isEqualTo(404);

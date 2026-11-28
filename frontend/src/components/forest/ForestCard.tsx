@@ -63,10 +63,12 @@ export function ForestCard({ initData, pet, text }: Props) {
           disabled={pending}
           onPick={pickStanding}
           night={moodOf(pet) === "asleep"}
+          raining={forest.raining}
           pet={<PlacePet initData={initData} pet={pet} text={text} />}
         />
       </PixelStage>
       <h2 className="forest-card__title" id="forest-title">{words.title}</h2>
+      {forest.raining && <p className="forest-card__note">{words.raining}</p>}
       <p className="forest-card__note" role="status">{note()}</p>
       {failed && <p className="forest-card__error" role="alert">{words.failed}</p>}
       <button className="forest-card__book" type="button" onClick={() => setBookOpen(true)}>

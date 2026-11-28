@@ -15,12 +15,13 @@ class ForestController {
 
     /**
      * {@code spots} is how many places the clearing has; {@code mushrooms} lists what stands on them today;
-     * {@code catalogue} is every mushroom there is and {@code discovered} the ones the user has found.
+     * {@code catalogue} is every mushroom there is and {@code discovered} the ones the user has found; {@code raining}
+     * says it rains today.
      */
-    record Forest(int spots, List<Standing> mushrooms, List<MushroomInfo> catalogue, List<String> discovered) {
+    record Forest(int spots, boolean raining, List<Standing> mushrooms, List<MushroomInfo> catalogue, List<String> discovered) {
 
         static Forest of(ForestView view) {
-            return new Forest(ForestRules.SPOTS,
+            return new Forest(ForestRules.SPOTS, view.raining(),
                     view.standing().stream().map(standing -> new Standing(standing.spot(), standing.mushroom().id())).toList(),
                     MushroomInfo.all(),
                     view.discovered().stream().map(Mushroom::id).toList());

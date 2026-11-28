@@ -26,6 +26,8 @@ export type Standing = { spot: number; mushroom: MushroomId };
 export type Forest = {
   /** How many places the clearing has. */
   spots: number;
+  /** A rainy day brings more mushrooms. */
+  raining: boolean;
   mushrooms: Standing[];
   catalogue: MushroomInfo[];
   discovered: MushroomId[];

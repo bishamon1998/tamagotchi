@@ -1,0 +1,9 @@
+.greenhouse-scene {
+  --scene-day: url("../../assets/greenhouse/greenhouse.png");
+  --scene-night: url("../../assets/greenhouse/greenhouse-night.png");
+}
+
+/* Three beds in a row on the soil left of the brick path. */
+.greenhouse-scene .place-scene__room > :nth-child(1) { --bed-x: 6; --bed-y: 82; }
+.greenhouse-scene .place-scene__room > :nth-child(2) { --bed-x: 32; --bed-y: 82; }
+.greenhouse-scene .place-scene__room > :nth-child(3) { --bed-x: 58; --bed-y: 82; }
