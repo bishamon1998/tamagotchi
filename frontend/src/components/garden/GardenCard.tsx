@@ -24,6 +24,7 @@ export function GardenCard({ initData, pet, text }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
   const [picked, setPicked] = useState<FlowerId | null>(null);
+  const [watering, setWatering] = useState<{ bed: number; id: number } | null>(null);
   const words = text.garden;
 
   if (!garden) {
@@ -50,6 +51,8 @@ export function GardenCard({ initData, pet, text }: Props) {
           selected={selected}
           bedLabel={bedLabel}
           onSelect={setSelected}
+          watering={watering}
+          onWateringEnd={() => setWatering(null)}
           pet={<GardenPet initData={initData} pet={pet} text={text} />}
         />
       </PixelStage>
@@ -65,7 +68,10 @@ export function GardenCard({ initData, pet, text }: Props) {
           seeds={garden.seeds}
           disabled={pending}
           onPlant={(kind) => plant(bed.bed, kind)}
-          onWater={() => water(bed.bed)}
+          onWater={() => {
+            setWatering((last) => ({ bed: bed.bed, id: (last?.id ?? 0) + 1 }));
+            water(bed.bed);
+          }}
           onPick={() => pickBed(bed)}
         />
       ) : (

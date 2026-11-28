@@ -2,6 +2,7 @@ import "./GardenScene.css";
 import type { ReactNode } from "react";
 import type { Bed } from "../../garden/garden";
 import { plantImage } from "../../garden/gardenArt";
+import { WateringCan } from "./WateringCan";
 
 type Props = {
   beds: Bed[];
@@ -10,6 +11,9 @@ type Props = {
   selected: number | null;
   bedLabel: (bed: Bed) => string;
   onSelect: (bed: number) => void;
+  /** The bed being watered right now, if any; its id changes on every watering so the can pours again. */
+  watering: { bed: number; id: number } | null;
+  onWateringEnd: () => void;
   /** The corgi, drawn on the lawn beside the beds. */
   pet: ReactNode;
 };
@@ -18,7 +22,7 @@ type Props = {
  * The garden with its beds and the corgi; each bed is a button that selects it and shows what grows in it. Places for
  * beds not bought yet show as unclaimed plots.
  */
-export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, pet }: Props) {
+export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, watering, onWateringEnd, pet }: Props) {
   const plots = Math.max(0, maxBeds - beds.length);
   return (
     <div className="garden-scene">
@@ -33,6 +37,7 @@ export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, pet }
             onClick={() => onSelect(bed.bed)}
           >
             {bed.plant && <img className="garden-bed__plant" src={plantImage(bed.plant)} alt="" />}
+            {watering?.bed === bed.bed && <WateringCan key={watering.id} onEnd={onWateringEnd} />}
           </button>
         ))}
         {Array.from({ length: plots }, (_, index) => (
