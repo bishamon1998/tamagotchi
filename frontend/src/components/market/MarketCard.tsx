@@ -4,6 +4,8 @@ import { FLOWERS, rarityOf, type FlowerId } from "../../garden/garden";
 import { flowerImage } from "../../garden/gardenArt";
 import { useGarden } from "../../garden/useGarden";
 import { CoinBalance } from "../coins/CoinBalance";
+import { PixelStage } from "../PixelStage";
+import { MarketScene } from "./MarketScene";
 
 type Props = { initData: string; text: Messages };
 
@@ -25,6 +27,9 @@ export function MarketCard({ initData, text }: Props) {
 
   return (
     <section className="market-card" aria-labelledby="market-title">
+      <PixelStage>
+        <MarketScene />
+      </PixelStage>
       <div className="market-card__heading">
         <h2 className="market-card__title" id="market-title">{words.title}</h2>
         <CoinBalance coins={garden.coins} label={text.coins(garden.coins)} />
