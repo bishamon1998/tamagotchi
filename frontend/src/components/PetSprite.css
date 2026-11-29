@@ -2,6 +2,10 @@
    fractional screen scaling rounds pixel columns differently per frame and the pet seems to change width.
    It is drawn at the pet scale, a third smaller than the room, with pixelated scaling so pixels stay square. */
 .pet-sprite {
+  /* Hops move it with `top`, not a transform: browsers draw transform animations on a separate layer and smooth the
+     picture there, which blurs the pixel art while it moves. */
+  position: relative;
+  top: 0;
   display: block;
   width: calc(76px * var(--pet-scale));
   height: calc(70px * var(--pet-scale));
@@ -110,22 +114,44 @@
   --pet-hop: calc(-6px * var(--pet-scale));
 }
 
+/* Play: the ball rolls up, the corgi catches it, tosses it with a hop, it lands on its head (a heart), then rolls
+   off by its tail while the corgi beams. The hop starts with the toss. */
 .pet-sprite--react-play {
-  background-image: url("../assets/pet/corgi-happy.png");
-  animation: pet-sprite-hop 0.5s 2;
+  background-image: url("../assets/pet/corgi-play-01.png");
+  animation:
+    pet-sprite-ball 1.8s step-end,
+    pet-sprite-hop 0.4s 0.74s;
+}
+
+@keyframes pet-sprite-ball {
+  0% { background-image: url("../assets/pet/corgi-play-01.png"); }
+  4.35% { background-image: url("../assets/pet/corgi-play-02.png"); }
+  8.7% { background-image: url("../assets/pet/corgi-play-03.png"); }
+  19.57% { background-image: url("../assets/pet/corgi-play-04.png"); }
+  23.19% { background-image: url("../assets/pet/corgi-play-05.png"); }
+  26.81% { background-image: url("../assets/pet/corgi-play-06.png"); }
+  41.3% { background-image: url("../assets/pet/corgi-play-07.png"); }
+  44.93% { background-image: url("../assets/pet/corgi-play-08.png"); }
+  48.55% { background-image: url("../assets/pet/corgi-play-09.png"); }
+  52.9% { background-image: url("../assets/pet/corgi-play-10.png"); }
+  71.01% { background-image: url("../assets/pet/corgi-play-11.png"); }
+  74.64% { background-image: url("../assets/pet/corgi-play-12.png"); }
+  78.26% { background-image: url("../assets/pet/corgi-play-13.png"); }
+  81.88% { background-image: url("../assets/pet/corgi-play-14.png"); }
+  100% { background-image: url("../assets/pet/corgi-play-14.png"); }
 }
 
 @keyframes pet-sprite-hop {
   0% {
-    transform: translateY(0);
+    top: 0;
     animation-timing-function: ease-out;
   }
   45% {
-    transform: translateY(var(--pet-hop));
+    top: var(--pet-hop);
     animation-timing-function: ease-in;
   }
   100% {
-    transform: translateY(0);
+    top: 0;
   }
 }
 
