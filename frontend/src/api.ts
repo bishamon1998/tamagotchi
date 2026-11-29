@@ -77,6 +77,11 @@ export function buySeed(initData: string, kind: SeedKind): Promise<Garden> {
   return request(`/api/v1/garden/seeds/${kind}/purchase`, initData, "POST");
 }
 
+/** Buys the next bed in the garden. */
+export function buyBed(initData: string): Promise<Garden> {
+  return request("/api/v1/garden/beds/purchase", initData, "POST");
+}
+
 /** Plants a seed in an empty bed; what it grows into shows only when it blooms. */
 export function plantSeed(initData: string, bed: number, kind: SeedKind): Promise<Garden> {
   return request(`/api/v1/garden/beds/${bed}/plant/${kind}`, initData, "POST");

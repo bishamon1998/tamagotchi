@@ -20,10 +20,11 @@ type Props = { initData: string; pet: PetState; text: Messages };
  * and goes in the basket for the market), and the book of flowers grown so far. Seeds are bought at the market.
  */
 export function GardenCard({ initData, pet, text }: Props) {
-  const { garden, pending, failed, plant, water, pick } = useGarden(initData);
+  const { garden, pending, failed, plant, water, pick, buyBed } = useGarden(initData);
   const [selected, setSelected] = useState<number | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
   const [picked, setPicked] = useState<FlowerId | null>(null);
+  const [watering, setWatering] = useState<{ bed: number; id: number } | null>(null);
   const words = text.garden;
 
   if (!garden) {
@@ -46,9 +47,12 @@ export function GardenCard({ initData, pet, text }: Props) {
       <PixelStage>
         <GardenScene
           beds={garden.beds}
+          maxBeds={garden.maxBeds}
           selected={selected}
           bedLabel={bedLabel}
           onSelect={setSelected}
+          watering={watering}
+          onWateringEnd={() => setWatering(null)}
           pet={<GardenPet initData={initData} pet={pet} text={text} />}
         />
       </PixelStage>
@@ -64,7 +68,10 @@ export function GardenCard({ initData, pet, text }: Props) {
           seeds={garden.seeds}
           disabled={pending}
           onPlant={(kind) => plant(bed.bed, kind)}
-          onWater={() => water(bed.bed)}
+          onWater={() => {
+            setWatering((last) => ({ bed: bed.bed, id: (last?.id ?? 0) + 1 }));
+            water(bed.bed);
+          }}
           onPick={() => pickBed(bed)}
         />
       ) : (
@@ -72,6 +79,16 @@ export function GardenCard({ initData, pet, text }: Props) {
       )}
       {failed && <p className="garden-card__error" role="alert">{words.failed}</p>}
       <p className="garden-card__note">{words.seeds(garden.seeds.common, garden.seeds.rare)}</p>
+      {garden.bedPrice !== null && (
+        <button
+          className="garden-card__book"
+          type="button"
+          disabled={pending || garden.coins < garden.bedPrice}
+          onClick={buyBed}
+        >
+          {words.buyBed(garden.bedPrice)}
+        </button>
+      )}
       <button className="garden-card__book" type="button" onClick={() => setBookOpen(true)}>
         {words.book.open(garden.discovered.length, FLOWERS.length)}
       </button>

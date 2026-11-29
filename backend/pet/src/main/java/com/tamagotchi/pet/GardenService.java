@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.random.RandomGenerator;
 
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,9 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * The garden: seeds (one free a day, more for coins), planting, daily watering, picking bloomed flowers into the
  * basket, and selling them at the market or putting one in the vase at home. Plants that stayed dry too long die and
- * free their bed. Every change locks the wallet first and the garden second, always
- * in that order, so two requests cannot deadlock. Refusals are 409 Conflict; a bed out of range is 404.
+ * free their bed. Three beds come free and more are bought with coins. Every change locks the wallet first and the garden second, always
+ * in that order, so two requests cannot deadlock. Refusals are 409 Conflict, including a bed not bought yet; a bed
+ * beyond the largest garden is 404.
  */
 @Service
 class GardenService {
@@ -49,13 +51,33 @@ class GardenService {
         return view(userId, now);
     }
 
+    /** Buys the next bed, at the price for how many the user already has. */
+    @Transactional
+    GardenView buyBed(long userId) {
+        Instant now = clock.instant();
+        wallets.lock(userId);
+        garden.lockSeeds(userId);
+        int beds = garden.beds(userId);
+        int price = nextBedPrice(beds).orElseThrow(() -> conflict("The garden has every bed already"));
+        wallets.spend(userId, price, CoinReason.BED, Integer.toString(beds + 1), now);
+        garden.addBed(userId);
+        return view(userId, now);
+    }
+
+    /** What the next bed costs, or empty when the garden has room for no more. */
+    static OptionalInt nextBedPrice(int beds) {
+        return beds < GardenRules.MAX_BEDS
+                ? OptionalInt.of(GardenRules.BED_PRICES[beds - GardenRules.FREE_BEDS])
+                : OptionalInt.empty();
+    }
+
     /** Plants a seed of the kind in an empty bed; which flower it becomes is decided now and shown only at bloom. */
     @Transactional
     GardenView plant(long userId, int bed, SeedKind kind) {
         Instant now = clock.instant();
         wallets.lock(userId);
-        requireBed(bed);
         SeedStore seeds = garden.lockSeeds(userId);
+        requireBed(userId, bed);
         if (seeds.count(kind) == 0) {
             throw conflict("No seeds of this kind");
         }
@@ -73,8 +95,8 @@ class GardenService {
         Instant now = clock.instant();
         LocalDate today = gameDay(now);
         wallets.lock(userId);
-        requireBed(bed);
         garden.lockSeeds(userId);
+        requireBed(userId, bed);
         Plant plant = livingPlant(userId, bed, today).orElseThrow(() -> conflict("Nothing grows in this bed"));
         if (plant.bloomed()) {
             throw conflict("A bloomed flower needs no water");
@@ -95,8 +117,8 @@ class GardenService {
     GardenView pick(long userId, int bed) {
         Instant now = clock.instant();
         wallets.lock(userId);
-        requireBed(bed);
         garden.lockSeeds(userId);
+        requireBed(userId, bed);
         Plant plant = livingPlant(userId, bed, gameDay(now))
                 .filter(Plant::bloomed)
                 .orElseThrow(() -> conflict("Nothing to pick in this bed"));
@@ -148,7 +170,7 @@ class GardenService {
                 living.add(plant);
             }
         }
-        return new GardenView(wallets.coins(userId), seeds, freeSeed, living, garden.basket(userId),
+        return new GardenView(wallets.coins(userId), garden.beds(userId), seeds, freeSeed, living, garden.basket(userId),
                 garden.vase(userId).orElse(null), garden.discovered(userId), today);
     }
 
@@ -158,9 +180,13 @@ class GardenService {
                 .findFirst();
     }
 
-    private static void requireBed(int bed) {
-        if (bed < 0 || bed >= GardenRules.BEDS) {
+    /** Call with the garden locked. */
+    private void requireBed(long userId, int bed) {
+        if (bed < 0 || bed >= GardenRules.MAX_BEDS) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No such bed: " + bed);
+        }
+        if (bed >= garden.beds(userId)) {
+            throw conflict("This bed is not bought yet");
         }
     }
 

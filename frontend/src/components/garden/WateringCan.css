@@ -1,0 +1,57 @@
+/* Placed in the bed's button (24 room pixels wide, the soil 20 pixels down): the can's spout, 27x18 pixels into its
+   28x23 picture, ends above the middle of the bed, and the drops fall from there onto the soil. */
+.watering-can {
+  position: absolute;
+  left: calc(-15px * var(--pixel-scale));
+  top: calc(-14px * var(--pixel-scale));
+  width: calc(28px * var(--pixel-scale));
+  height: calc(23px * var(--pixel-scale));
+  pointer-events: none;
+  animation: watering-can-pour 1.4s ease-in-out both;
+}
+
+@keyframes watering-can-pour {
+  0% { opacity: 0; translate: calc(4px * var(--pixel-scale)) calc(-4px * var(--pixel-scale)); }
+  15%, 85% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+
+.watering-can__can {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.watering-can__drop {
+  position: absolute;
+  left: calc(25px * var(--pixel-scale));
+  top: calc(17px * var(--pixel-scale));
+  width: calc(5px * var(--pixel-scale));
+  height: calc(6px * var(--pixel-scale));
+  opacity: 0;
+  image-rendering: pixelated;
+  animation: watering-can-drop 0.45s ease-in 2;
+}
+
+.watering-can__drop:nth-of-type(2) { animation-delay: 0.25s; translate: calc(-2px * var(--pixel-scale)) 0; }
+.watering-can__drop:nth-of-type(3) { animation-delay: 0.45s; translate: calc(2px * var(--pixel-scale)) 0; }
+.watering-can__drop:nth-of-type(4) { animation-delay: 0.65s; }
+
+/* From the spout down to the soil, about 14 room pixels. */
+@keyframes watering-can-drop {
+  0% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(14px * var(--pixel-scale))); }
+}
+
+/* Without motion the can is not shown; its animation still ends at once so the bed is ready for the next watering. */
+@media (prefers-reduced-motion: reduce) {
+  .watering-can {
+    visibility: hidden;
+    animation-duration: 1ms;
+  }
+
+  .watering-can__drop {
+    animation: none;
+  }
+}

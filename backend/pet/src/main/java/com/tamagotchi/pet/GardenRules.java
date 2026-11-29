@@ -3,7 +3,12 @@ package com.tamagotchi.pet;
 /** Garden balance: beds, growth, how forgetting to water hurts, seed prices and what the market pays for flowers. */
 final class GardenRules {
 
-    static final int BEDS = 6;
+    /** Every garden starts with this many beds. */
+    static final int FREE_BEDS = 3;
+    /** The garden picture has room for this many. */
+    static final int MAX_BEDS = 6;
+    /** What the fourth, fifth and sixth bed cost: each more than the last, a goal to save up for. */
+    static final int[] BED_PRICES = {100, 200, 350};
 
     /** A plant grows one stage per day it is watered: seed, sprout, bud, then it blooms on the third watering. */
     static final int WATERINGS_TO_BLOOM = 3;

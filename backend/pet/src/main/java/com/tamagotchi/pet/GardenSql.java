@@ -23,6 +23,10 @@ final class GardenSql {
             WHERE user_id = :userId
             """;
 
+    static final String FIND_BEDS = "SELECT beds FROM gardens WHERE user_id = :userId";
+
+    static final String ADD_BED = "UPDATE gardens SET beds = beds + 1 WHERE user_id = :userId";
+
     static final String FIND_PLANTS = """
             SELECT bed, flower, seed, planted_day, waterings, last_watered_day
             FROM garden_plants

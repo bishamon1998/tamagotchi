@@ -34,7 +34,11 @@ export type Garden = {
   prices: Record<SeedKind, number>;
   /** What the market pays for a flower of each rarity. */
   flowerPrices: Record<Rarity, number>;
+  /** Only the beds the user has; the garden has room for `maxBeds`. */
   beds: Bed[];
+  /** What the next bed costs, or null when every bed is bought. */
+  bedPrice: number | null;
+  maxBeds: number;
   /** Picked flowers waiting to be sold or put in the vase, and how many of each. */
   basket: Partial<Record<FlowerId, number>>;
   /** The flower in the vase at home, if any. */

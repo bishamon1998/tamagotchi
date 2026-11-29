@@ -1,0 +1,8 @@
+/* The market picture, 160x100 room pixels at the stage's pixel scale, like the room and the garden. */
+.market-scene {
+  width: calc(160px * var(--pixel-scale));
+  height: calc(100px * var(--pixel-scale));
+  margin: 0 auto;
+  background: url("../../assets/market/market.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}

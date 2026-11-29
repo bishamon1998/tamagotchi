@@ -24,7 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * The garden through the Mini App API, backed by a real PostgreSQL: the free daily seed, buying and planting seeds,
  * daily watering, wilting and dying, blooming into the collection, picking flowers into the basket, selling them at
- * the market and putting one in the vase. Days pass by moving the
+ * the market and putting one in the vase, and buying beds beyond the three free ones. Days pass by moving the
  * stored days back. Each test uses its own user.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -56,7 +56,6 @@ class GardenApiIT {
         assertThat(first.path("seeds").path("common").asInt()).isEqualTo(1);
         assertThat(second.path("freeSeed").asBoolean()).isFalse();
         assertThat(second.path("seeds").path("common").asInt()).isEqualTo(1);
-        assertThat(first.path("beds")).hasSize(6);
     }
 
     @Test
@@ -119,15 +118,15 @@ class GardenApiIT {
     @Test
     void aMissedDayWiltsThePlantAndASecondKillsIt() throws IOException {
         garden(6006);
-        call(6006, HttpMethod.POST, "/api/v1/garden/beds/3/plant/common");
+        call(6006, HttpMethod.POST, "/api/v1/garden/beds/2/plant/common");
 
         passDays(6006, 2);
         JsonNode wilting = garden(6006);
         passDays(6006, 1);
         JsonNode gone = garden(6006);
 
-        assertThat(plant(wilting, 3).path("wilting").asBoolean()).isTrue();
-        assertThat(plant(gone, 3).isNull()).isTrue();
+        assertThat(plant(wilting, 2).path("wilting").asBoolean()).isTrue();
+        assertThat(plant(gone, 2).isNull()).isTrue();
     }
 
     @Test
@@ -144,14 +143,14 @@ class GardenApiIT {
 
     @Test
     void pickingABloomPutsItInTheBasketAndFreesTheBed() throws IOException {
-        String flower = growAFlower(6008, 4);
+        String flower = growAFlower(6008, 1);
         int coins = garden(6008).path("coins").asInt();
 
-        JsonNode picked = call(6008, HttpMethod.POST, "/api/v1/garden/beds/4/pick");
+        JsonNode picked = call(6008, HttpMethod.POST, "/api/v1/garden/beds/1/pick");
 
         assertThat(picked.path("basket").path(flower).asInt()).isEqualTo(1);
         assertThat(picked.path("coins").asInt()).isEqualTo(coins);
-        assertThat(plant(picked, 4).isNull()).isTrue();
+        assertThat(plant(picked, 1).isNull()).isTrue();
         assertThat(picked.path("discovered")).hasSize(1);
     }
 
@@ -185,7 +184,41 @@ class GardenApiIT {
         call(6009, HttpMethod.POST, "/api/v1/garden/beds/0/plant/common");
 
         assertThat(status(6009, HttpMethod.POST, "/api/v1/garden/beds/0/pick")).isEqualTo(409);
-        assertThat(status(6009, HttpMethod.POST, "/api/v1/garden/beds/5/pick")).isEqualTo(409);
+        assertThat(status(6009, HttpMethod.POST, "/api/v1/garden/beds/2/pick")).isEqualTo(409);
+    }
+
+    @Test
+    void aGardenStartsWithThreeBeds() throws IOException {
+        JsonNode garden = garden(6013);
+
+        assertThat(garden.path("beds")).hasSize(3);
+        assertThat(garden.path("maxBeds").asInt()).isEqualTo(6);
+        assertThat(garden.path("bedPrice").asInt()).isEqualTo(100);
+        assertThat(status(6013, HttpMethod.POST, "/api/v1/garden/beds/3/plant/common")).isEqualTo(409);
+    }
+
+    @Test
+    void moreBedsCostCoinsEachMoreThanTheLast() throws IOException {
+        setCoins(6014, 150);
+
+        JsonNode bought = call(6014, HttpMethod.POST, "/api/v1/garden/beds/purchase");
+
+        assertThat(bought.path("beds")).hasSize(4);
+        assertThat(bought.path("coins").asInt()).isEqualTo(50);
+        assertThat(bought.path("bedPrice").asInt()).isEqualTo(200);
+        assertThat(status(6014, HttpMethod.POST, "/api/v1/garden/beds/purchase")).isEqualTo(409);
+        JsonNode planted = call(6014, HttpMethod.POST, "/api/v1/garden/beds/3/plant/common");
+        assertThat(plant(planted, 3).path("stage").asText()).isEqualTo("seed");
+    }
+
+    @Test
+    void aFullGardenSellsNoMoreBeds() throws IOException {
+        setCoins(6015, 1000);
+        garden(6015);
+        jdbc.sql("UPDATE gardens SET beds = 6 WHERE user_id = :userId").param("userId", 6015).update();
+
+        assertThat(garden(6015).path("bedPrice").isNull()).isTrue();
+        assertThat(status(6015, HttpMethod.POST, "/api/v1/garden/beds/purchase")).isEqualTo(409);
     }
 
     @Test

@@ -2,6 +2,9 @@
 :root {
   --color-background: var(--tg-theme-secondary-bg-color, #f3f2ee);
   --color-surface: var(--tg-theme-section-bg-color, #ffffff);
+  /* Trodden lawn, a shade darker than the garden picture's grass, marks a place where a bed is not bought yet. */
+  --color-plot: #829a4c;
+  --color-plot-edge: #4f6a2a;
   --color-stage: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface));
   --color-track: color-mix(in srgb, var(--color-text) 10%, var(--color-surface));
   --color-text: var(--tg-theme-text-color, #1d2330);
