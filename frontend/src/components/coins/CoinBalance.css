@@ -7,10 +7,9 @@
   font-weight: 800;
 }
 
-.coin-balance svg {
-  width: 20px;
-  height: 20px;
-  color: var(--color-coin);
+.coin-balance .pixel-icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Rises above the balance and fades out. */

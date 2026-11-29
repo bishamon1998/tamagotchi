@@ -26,12 +26,15 @@ class GardenService {
 
     private final GardenRepository garden;
     private final WalletService wallets;
+    private final PetRepository pets;
     private final RandomGenerator random;
     private final Clock clock;
 
-    GardenService(GardenRepository garden, WalletService wallets, RandomGenerator gardenRandom, Clock clock) {
+    GardenService(GardenRepository garden, WalletService wallets, PetRepository pets, RandomGenerator gardenRandom,
+                  Clock clock) {
         this.garden = garden;
         this.wallets = wallets;
+        this.pets = pets;
         this.random = gardenRandom;
         this.clock = clock;
     }
@@ -45,6 +48,7 @@ class GardenService {
     @Transactional
     GardenView buySeed(long userId, SeedKind kind) {
         Instant now = clock.instant();
+        requireMarketOpen(userId, now);
         wallets.spend(userId, kind.price(), CoinReason.SEEDS, kind.id(), now);
         SeedStore seeds = garden.lockSeeds(userId);
         garden.saveSeeds(userId, seeds.plus(kind, 1));
@@ -140,6 +144,7 @@ class GardenService {
     @Transactional
     GardenView sell(long userId, Crop crop) {
         Instant now = clock.instant();
+        requireMarketOpen(userId, now);
         wallets.lock(userId);
         garden.lockSeeds(userId);
         if (!garden.takeFromBasket(userId, crop)) {
@@ -153,6 +158,7 @@ class GardenService {
     @Transactional
     GardenView putInVase(long userId, Flower flower) {
         Instant now = clock.instant();
+        requireMarketOpen(userId, now);
         wallets.lock(userId);
         garden.lockSeeds(userId);
         if (!garden.takeFromBasket(userId, flower)) {
@@ -179,8 +185,15 @@ class GardenService {
                 living.add(plant);
             }
         }
-        return new GardenView(wallets.coins(userId), garden.beds(userId), seeds, freeSeed, living, garden.basket(userId),
+        return new GardenView(wallets.coins(userId), garden.beds(userId), !pets.asleepAt(userId, now), seeds, freeSeed, living, garden.basket(userId),
                 garden.vase(userId).orElse(null), garden.discovered(userId), today);
+    }
+
+    /** The market trades by day: while the pet sleeps it is closed (409 Conflict). */
+    private void requireMarketOpen(long userId, Instant now) {
+        if (pets.asleepAt(userId, now)) {
+            throw conflict("The market is closed while the pet sleeps");
+        }
     }
 
     /** Call with the garden locked. */

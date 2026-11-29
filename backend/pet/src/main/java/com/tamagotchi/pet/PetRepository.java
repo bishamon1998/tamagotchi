@@ -29,6 +29,16 @@ class PetRepository {
                 .update();
     }
 
+    /** Whether the user's pet is asleep at {@code now}; a user without a pet has nobody asleep. */
+    boolean asleepAt(long userId, Instant now) {
+        return jdbc.sql(PetSql.FIND_ASLEEP_UNTIL)
+                .param("userId", userId)
+                .query((row, rowNumber) -> row.getTimestamp("asleep_until"))
+                .optional()
+                .map(until -> until.toInstant().isAfter(now))
+                .orElse(false);
+    }
+
     /** The user's pet, locked until the transaction ends. Call {@link #createIfMissing} first. */
     StoredPet findForUpdate(long userId) {
         return jdbc.sql(PetSql.FIND_FOR_UPDATE)

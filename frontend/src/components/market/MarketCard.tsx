@@ -7,6 +7,7 @@ import { useGarden } from "../../garden/useGarden";
 import { CoinBalance } from "../coins/CoinBalance";
 import { PixelStage } from "../PixelStage";
 import { MarketScene } from "./MarketScene";
+import basketIcon from "../../assets/icons/basket.png";
 
 type Props = { initData: string; text: Messages };
 
@@ -19,6 +20,18 @@ export function MarketCard({ initData, text }: Props) {
     return (
       <section className="market-card">
         <p className="market-card__note" role={failed ? "alert" : "status"}>{failed ? words.failed : text.loading}</p>
+      </section>
+    );
+  }
+
+  if (!garden.marketOpen) {
+    return (
+      <section className="market-card" aria-labelledby="market-title">
+        <PixelStage>
+          <MarketScene />
+        </PixelStage>
+        <h2 className="market-card__title" id="market-title">{words.title}</h2>
+        <p className="market-card__note">{words.closed}</p>
       </section>
     );
   }
@@ -36,7 +49,10 @@ export function MarketCard({ initData, text }: Props) {
         <CoinBalance coins={garden.coins} label={text.coins(garden.coins)} />
       </div>
 
-      <h3 className="market-card__section">{words.basket}</h3>
+      <h3 className="market-card__section">
+        <img className="market-card__section-icon" src={basketIcon} alt="" />
+        {words.basket}
+      </h3>
       {picked.length === 0 && <p className="market-card__note">{words.emptyBasket}</p>}
       <ul className="market-card__flowers">
         {picked.map((flower) => (

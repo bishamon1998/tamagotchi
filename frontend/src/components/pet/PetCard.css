@@ -33,10 +33,9 @@
   cursor: pointer;
 }
 
-.pet-card__rename svg {
+.pet-card__rename .pixel-icon {
   width: 16px;
   height: 16px;
-  color: var(--color-text-secondary);
 }
 
 /* Takes the free space, which pushes the coin balance to the right edge. */

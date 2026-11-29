@@ -1,0 +1,7 @@
+/* 16x16 pixel art; each place sets the size, a whole multiple of 16 so pixels stay square. */
+.pixel-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}

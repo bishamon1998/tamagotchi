@@ -19,9 +19,9 @@
   color: var(--color-accent);
 }
 
-.game-card__icon svg {
-  width: 26px;
-  height: 26px;
+.game-card__icon .pixel-icon {
+  width: 32px;
+  height: 32px;
 }
 
 .game-card__body {

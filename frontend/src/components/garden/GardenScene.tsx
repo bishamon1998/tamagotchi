@@ -14,6 +14,8 @@ type Props = {
   /** The bed being watered right now, if any; its id changes on every watering so the can pours again. */
   watering: { bed: number; id: number } | null;
   onWateringEnd: () => void;
+  /** Evening falls on the garden while the corgi sleeps, as the lights go down at home. */
+  night: boolean;
   /** The corgi, drawn on the lawn beside the beds. */
   pet: ReactNode;
 };
@@ -22,10 +24,10 @@ type Props = {
  * The garden with its beds and the corgi; each bed is a button that selects it and shows what grows in it. Places for
  * beds not bought yet show as unclaimed plots.
  */
-export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, watering, onWateringEnd, pet }: Props) {
+export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, watering, onWateringEnd, night, pet }: Props) {
   const plots = Math.max(0, maxBeds - beds.length);
   return (
-    <div className="garden-scene">
+    <div className={night ? "garden-scene garden-scene--night" : "garden-scene"}>
       <div className="garden-scene__room">
         {beds.map((bed) => (
           <button
