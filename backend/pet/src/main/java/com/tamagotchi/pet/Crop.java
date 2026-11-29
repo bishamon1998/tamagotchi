@@ -7,16 +7,10 @@ import java.util.stream.Stream;
  * Anything that grows in a bed: a flower (a surprise from a seed packet) or a vegetable (planted knowingly). Each has
  * its own growth time and the price the market pays for it.
  */
-sealed interface Crop permits Flower, Vegetable {
-
-    /** The name in the API and the database. */
-    String id();
+sealed interface Crop extends Produce permits Flower, Vegetable {
 
     /** Days of watering until it blooms or is ripe. */
     int growDays();
-
-    /** What the market pays for one. */
-    int price();
 
     static Stream<Crop> all() {
         return Stream.concat(Stream.of(Flower.values()), Stream.of(Vegetable.values()));

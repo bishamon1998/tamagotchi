@@ -18,7 +18,7 @@ import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Stores each user's seeds, vase, beds, basket of picked crops and the flowers they have discovered. */
+/** Stores each user's seeds, vase, beds, basket of picked produce and the flowers they have discovered. */
 @Repository
 class GardenRepository {
 
@@ -111,25 +111,25 @@ class GardenRepository {
         jdbc.sql(GardenSql.SET_VASE).param("userId", userId).param("flower", flower.id()).update();
     }
 
-    /** Picked crops in the basket and how many of each, in catalogue order: flowers first, then vegetables. */
-    Map<Crop, Integer> basket(long userId) {
+    /** Picked produce in the basket and how many of each, in catalogue order: flowers, vegetables, then mushrooms. */
+    Map<Produce, Integer> basket(long userId) {
         Map<String, Integer> counts = new HashMap<>();
         jdbc.sql(GardenSql.FIND_BASKET)
                 .param("userId", userId)
                 .query((row, rowNumber) -> Map.entry(row.getString("crop"), row.getInt("count")))
                 .list()
                 .forEach(entry -> counts.put(entry.getKey(), entry.getValue()));
-        Map<Crop, Integer> basket = new LinkedHashMap<>();
-        Crop.all().filter(crop -> counts.containsKey(crop.id())).forEach(crop -> basket.put(crop, counts.get(crop.id())));
+        Map<Produce, Integer> basket = new LinkedHashMap<>();
+        Produce.all().filter(item -> counts.containsKey(item.id())).forEach(item -> basket.put(item, counts.get(item.id())));
         return basket;
     }
 
-    void addToBasket(long userId, Crop crop) {
+    void addToBasket(long userId, Produce crop) {
         jdbc.sql(GardenSql.ADD_TO_BASKET).param("userId", userId).param("crop", crop.id()).update();
     }
 
-    /** Takes one of the crop out of the basket; false when there is none. */
-    boolean takeFromBasket(long userId, Crop crop) {
+    /** Takes one of the produce out of the basket; false when there is none. */
+    boolean takeFromBasket(long userId, Produce crop) {
         return jdbc.sql(GardenSql.TAKE_FROM_BASKET).param("userId", userId).param("crop", crop.id()).update() == 1;
     }
 

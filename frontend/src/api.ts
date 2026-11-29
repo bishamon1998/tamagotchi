@@ -2,7 +2,8 @@ import type { CareResult, PetAction, PetState } from "./pet/petNeeds";
 import type { PetHome } from "./pet/petHome";
 import type { Wallet } from "./pet/wallet";
 import type { DecorItemId, DecorShop } from "./decor/decor";
-import type { CropId, FlowerId, Garden, SeedKind, VegetableId } from "./garden/garden";
+import type { FlowerId, Garden, ProduceId, SeedKind, VegetableId } from "./garden/garden";
+import type { Forest } from "./forest/forest";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -97,9 +98,19 @@ export function pickFlower(initData: string, bed: number): Promise<Garden> {
   return request(`/api/v1/garden/beds/${bed}/pick`, initData, "POST");
 }
 
-/** Sells one picked flower or vegetable at the market. */
-export function sellCrop(initData: string, crop: CropId): Promise<Garden> {
-  return request(`/api/v1/garden/basket/${crop}/sale`, initData, "POST");
+/** Sells one picked flower, vegetable or mushroom at the market. */
+export function sellProduce(initData: string, produce: ProduceId): Promise<Garden> {
+  return request(`/api/v1/garden/basket/${produce}/sale`, initData, "POST");
+}
+
+/** Loads the forest; the day's first visit brings up the day's mushrooms. */
+export function fetchForest(initData: string): Promise<Forest> {
+  return request("/api/v1/forest", initData);
+}
+
+/** Picks the mushroom on the spot into the basket, or only into the book when it is poisonous. */
+export function pickMushroom(initData: string, spot: number): Promise<Forest> {
+  return request(`/api/v1/forest/spots/${spot}/pick`, initData, "POST");
 }
 
 /** Puts one picked flower in the vase at home. */

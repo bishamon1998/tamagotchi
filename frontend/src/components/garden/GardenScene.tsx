@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Bed } from "../../garden/garden";
 import { plantImage } from "../../garden/gardenArt";
 import { WateringCan } from "./WateringCan";
+import { PlaceScene } from "../places/PlaceScene";
 
 type Props = {
   beds: Bed[];
@@ -27,26 +28,24 @@ type Props = {
 export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, watering, onWateringEnd, night, pet }: Props) {
   const plots = Math.max(0, maxBeds - beds.length);
   return (
-    <div className={night ? "garden-scene garden-scene--night" : "garden-scene"}>
-      <div className="garden-scene__room">
-        {beds.map((bed) => (
-          <button
-            key={bed.bed}
-            className={bed.bed === selected ? "garden-bed garden-bed--selected" : "garden-bed"}
-            type="button"
-            aria-label={bedLabel(bed)}
-            aria-pressed={bed.bed === selected}
-            onClick={() => onSelect(bed.bed)}
-          >
-            {bed.plant && <img className="garden-bed__plant" src={plantImage(bed.plant)} alt="" />}
-            {watering?.bed === bed.bed && <WateringCan key={watering.id} onEnd={onWateringEnd} />}
-          </button>
-        ))}
-        {Array.from({ length: plots }, (_, index) => (
-          <div key={index} className="garden-plot" aria-hidden="true" />
-        ))}
-        {pet}
-      </div>
-    </div>
+    <PlaceScene className="garden-scene" night={night}>
+      {beds.map((bed) => (
+        <button
+          key={bed.bed}
+          className={bed.bed === selected ? "garden-bed garden-bed--selected" : "garden-bed"}
+          type="button"
+          aria-label={bedLabel(bed)}
+          aria-pressed={bed.bed === selected}
+          onClick={() => onSelect(bed.bed)}
+        >
+          {bed.plant && <img className="garden-bed__plant" src={plantImage(bed.plant)} alt="" />}
+          {watering?.bed === bed.bed && <WateringCan key={watering.id} onEnd={onWateringEnd} />}
+        </button>
+      ))}
+      {Array.from({ length: plots }, (_, index) => (
+        <div key={index} className="garden-plot" aria-hidden="true" />
+      ))}
+      {pet}
+    </PlaceScene>
   );
 }

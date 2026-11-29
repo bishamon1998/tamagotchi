@@ -1,11 +1,8 @@
-import background from "../assets/garden/garden.png";
 import seed from "../assets/garden/stage-seed.png";
 import sprout from "../assets/garden/stage-sprout.png";
 import bud from "../assets/garden/stage-bud.png";
 import wilting from "../assets/garden/stage-wilting.png";
 import { isFlower, type CropId, type FlowerId, type Growing } from "./garden";
-
-export const gardenBackground = background;
 
 const flowerArt = import.meta.glob<string>("../assets/garden/flowers/*.png", { eager: true, query: "?url", import: "default" });
 const vegetableArt = import.meta.glob<string>("../assets/garden/vegetables/*.png", { eager: true, query: "?url", import: "default" });

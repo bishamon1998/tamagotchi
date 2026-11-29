@@ -1,0 +1,51 @@
+.forest-scene {
+  --scene-day: url("../../assets/forest/forest.png");
+  --scene-night: url("../../assets/forest/forest-night.png");
+}
+
+/* A mushroom on its spot: the button's bottom centre is where the stem meets the ground or the wood, at room pixel
+   (x, y). Spots 0-3 are on the clearing left of the corgi; spots 4-6 are on the left trunk, the fallen log and the
+   trunk behind it, for the mushrooms that grow on wood. */
+.forest-mushroom {
+  --spot-x: 0;
+  --spot-y: 0;
+  position: absolute;
+  left: calc((var(--spot-x) - 10) * 1px * var(--pixel-scale));
+  top: calc((var(--spot-y) - 26) * 1px * var(--pixel-scale));
+  width: calc(20px * var(--pixel-scale));
+  height: calc(26px * var(--pixel-scale));
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.forest-mushroom--spot-0 { --spot-x: 16; --spot-y: 97; }
+.forest-mushroom--spot-1 { --spot-x: 60; --spot-y: 96; }
+.forest-mushroom--spot-2 { --spot-x: 80; --spot-y: 77; }
+.forest-mushroom--spot-3 { --spot-x: 97; --spot-y: 93; }
+.forest-mushroom--spot-4 { --spot-x: 12; --spot-y: 50; }
+.forest-mushroom--spot-5 { --spot-x: 36; --spot-y: 62; }
+.forest-mushroom--spot-6 { --spot-x: 58; --spot-y: 48; }
+
+.forest-mushroom:focus-visible {
+  border-color: var(--color-on-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+.forest-mushroom:disabled {
+  cursor: default;
+}
+
+/* Mushrooms are 26x36 pictures drawn at the pet's scale, like the plants in the garden. */
+.forest-mushroom__image {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(26px * var(--pet-scale));
+  height: calc(36px * var(--pet-scale));
+  translate: -50% 0;
+  image-rendering: pixelated;
+}

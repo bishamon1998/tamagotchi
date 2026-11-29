@@ -25,7 +25,7 @@ class WalletService {
     @Transactional
     DailyCheckIn checkIn(long userId) {
         Instant now = clock.instant();
-        LocalDate today = gameDay(now);
+        LocalDate today = GameDay.of(now);
         Wallet wallet = lock(userId);
         if (wallet.bonusClaimedOn(today)) {
             return new DailyCheckIn(wallet, 0);
@@ -43,7 +43,7 @@ class WalletService {
     @Transactional
     int rewardCare(long userId, PetAction action, Instant now) {
         Wallet wallet = lock(userId);
-        Instant dayStart = gameDay(now).atStartOfDay(PetRules.DAY_ZONE).toInstant();
+        Instant dayStart = GameDay.of(now).atStartOfDay(PetRules.DAY_ZONE).toInstant();
         int left = PetRules.DAILY_CARE_CAP - wallets.earnedSince(userId, CoinReason.CARE, dayStart);
         int reward = Math.clamp(left, 0, PetRules.CARE_REWARD);
         if (reward > 0) {
@@ -82,9 +82,5 @@ class WalletService {
     Wallet lock(long userId) {
         wallets.createIfMissing(userId);
         return wallets.findForUpdate(userId);
-    }
-
-    private static LocalDate gameDay(Instant instant) {
-        return LocalDate.ofInstant(instant, PetRules.DAY_ZONE);
     }
 }

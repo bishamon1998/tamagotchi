@@ -2,7 +2,6 @@ package com.tamagotchi.pet;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -64,22 +63,22 @@ class TesterService {
     @Transactional
     void bloomAll(TelegramUser user) {
         Instant now = clock.instant();
-        repository.bloomAll(requireTester(user), LocalDate.ofInstant(now, PetRules.DAY_ZONE), now);
+        repository.bloomAll(requireTester(user), GameDay.of(now), now);
     }
 
-    /** One of every crop in the basket and every flower discovered, to check the market, the vase and the book. */
+    /** One of everything for sale in the basket and every flower discovered, to check the market, the vase and the book. */
     @Transactional
     void everyFlower(TelegramUser user) {
         long userId = requireTester(user);
         Instant now = clock.instant();
         garden.lockSeeds(userId);
-        Crop.all().forEach(crop -> garden.addToBasket(userId, crop));
+        Produce.all().forEach(produce -> garden.addToBasket(userId, produce));
         for (Flower flower : Flower.values()) {
             garden.discover(userId, flower, now);
         }
     }
 
-    /** Deletes the pet, coins, decor and garden; the next visit hatches a new pet as for a new user. */
+    /** Deletes the pet, coins, decor, garden and forest; the next visit hatches a new pet as for a new user. */
     @Transactional
     void startOver(TelegramUser user) {
         repository.deleteProgress(requireTester(user));

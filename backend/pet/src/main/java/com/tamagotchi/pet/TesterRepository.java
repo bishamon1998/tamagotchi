@@ -30,12 +30,13 @@ class TesterRepository {
 
     void skipDay(long userId) {
         run(List.of(TesterSql.SKIP_BONUS_DAY, TesterSql.SKIP_LEDGER_DAY, TesterSql.SKIP_GARDEN_DAY,
-                TesterSql.SKIP_PLANT_DAYS), userId);
+                TesterSql.SKIP_PLANT_DAYS, TesterSql.SKIP_FOREST_DAY), userId);
     }
 
     void deleteProgress(long userId) {
         run(List.of(TesterSql.DELETE_PET, TesterSql.DELETE_WALLET, TesterSql.DELETE_LEDGER, TesterSql.DELETE_DECOR,
-                TesterSql.DELETE_GARDEN, TesterSql.DELETE_PLANTS, TesterSql.DELETE_DISCOVERED, TesterSql.DELETE_BASKET),
+                TesterSql.DELETE_GARDEN, TesterSql.DELETE_PLANTS, TesterSql.DELETE_DISCOVERED, TesterSql.DELETE_BASKET,
+                TesterSql.DELETE_FOREST, TesterSql.DELETE_MUSHROOMS, TesterSql.DELETE_DISCOVERED_MUSHROOMS),
                 userId);
     }
 

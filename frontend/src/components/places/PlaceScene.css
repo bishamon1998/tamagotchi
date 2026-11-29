@@ -1,0 +1,49 @@
+/* A place's picture, 160x100 room pixels at the shared pixel scale; narrow screens crop its sides like the room. */
+.place-scene {
+  position: relative;
+  width: min(100%, calc(160px * var(--pixel-scale)));
+  height: calc(100px * var(--pixel-scale));
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-inner);
+}
+
+.place-scene__room {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(160px * var(--pixel-scale));
+  height: calc(100px * var(--pixel-scale));
+  transform: translateX(-50%);
+  background: var(--scene-day) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* The evening picture fades in over the day one while the corgi sleeps; everything in the place dims with it. */
+.place-scene__room::before {
+  position: absolute;
+  inset: 0;
+  background: var(--scene-night) 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  content: "";
+}
+
+.place-scene--night .place-scene__room::before {
+  opacity: 1;
+}
+
+.place-scene__room > * {
+  transition: filter 0.4s ease;
+}
+
+.place-scene--night .place-scene__room > * {
+  filter: brightness(0.6) saturate(0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-scene__room::before,
+  .place-scene__room > * {
+    transition: none;
+  }
+}

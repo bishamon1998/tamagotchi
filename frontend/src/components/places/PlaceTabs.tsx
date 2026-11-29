@@ -1,13 +1,13 @@
 import "./PlaceTabs.css";
 import type { Messages } from "../../i18n/messages";
 
-export type Place = "home" | "garden" | "market";
+export type Place = "home" | "garden" | "forest" | "market";
 
-const PLACES: Place[] = ["home", "garden", "market"];
+const PLACES: Place[] = ["home", "garden", "forest", "market"];
 
 type Props = { current: Place; text: Messages["places"]; onGo: (place: Place) => void };
 
-/** Where the user and the corgi are: at home, in the garden or at the market. */
+/** Where the user and the corgi are: at home, in the garden, in the forest or at the market. */
 export function PlaceTabs({ current, text, onGo }: Props) {
   return (
     <nav className="place-tabs" aria-label={text.label}>
