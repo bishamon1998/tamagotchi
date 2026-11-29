@@ -1,6 +1,6 @@
 package com.tamagotchi.pet;
 
-/** SQL for the garden: seeds and the vase per user, the plants in the beds, the basket and the flowers discovered. */
+/** SQL for the garden: seeds (flower packets and vegetables) and the vase per user, the plants in the beds, the basket and the flowers discovered. */
 final class GardenSql {
 
     static final String CREATE_IF_MISSING = """
@@ -76,6 +76,25 @@ final class GardenSql {
             UPDATE garden_basket
             SET count = count - 1
             WHERE user_id = :userId AND crop = :crop AND count > 0
+            """;
+
+    static final String FIND_VEGETABLE_SEEDS = """
+            SELECT vegetable, count
+            FROM vegetable_seeds
+            WHERE user_id = :userId AND count > 0
+            """;
+
+    static final String ADD_VEGETABLE_SEED = """
+            INSERT INTO vegetable_seeds (user_id, vegetable, count)
+            VALUES (:userId, :vegetable, :count)
+            ON CONFLICT (user_id, vegetable) DO UPDATE SET count = vegetable_seeds.count + :count
+            """;
+
+    /** Takes one seed of the vegetable if there is one; the update count says whether it was there. */
+    static final String TAKE_VEGETABLE_SEED = """
+            UPDATE vegetable_seeds
+            SET count = count - 1
+            WHERE user_id = :userId AND vegetable = :vegetable AND count > 0
             """;
 
     private GardenSql() {

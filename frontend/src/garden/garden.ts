@@ -9,21 +9,66 @@ export type Rarity = "common" | "uncommon" | "rare";
 export const FLOWERS = [
   { id: "daisy", rarity: "common" },
   { id: "poppy", rarity: "common" },
+  { id: "snowdrop", rarity: "common" },
+  { id: "crocus", rarity: "common" },
+  { id: "pansy", rarity: "common" },
+  { id: "forget_me_not", rarity: "common" },
   { id: "tulip", rarity: "common" },
   { id: "cornflower", rarity: "common" },
   { id: "bluebell", rarity: "common" },
+  { id: "daffodil", rarity: "common" },
+  { id: "marigold", rarity: "common" },
+  { id: "zinnia", rarity: "common" },
+  { id: "carnation", rarity: "common" },
+  { id: "cosmos", rarity: "common" },
+  { id: "snapdragon", rarity: "common" },
   { id: "sunflower", rarity: "common" },
   { id: "rose", rarity: "uncommon" },
   { id: "iris", rarity: "uncommon" },
   { id: "lavender", rarity: "uncommon" },
+  { id: "anemone", rarity: "uncommon" },
+  { id: "foxglove", rarity: "uncommon" },
+  { id: "lily_of_the_valley", rarity: "uncommon" },
+  { id: "hollyhock", rarity: "uncommon" },
   { id: "lily", rarity: "uncommon" },
   { id: "peony", rarity: "uncommon" },
+  { id: "bleeding_heart", rarity: "uncommon" },
+  { id: "chrysanthemum", rarity: "uncommon" },
+  { id: "dahlia", rarity: "uncommon" },
+  { id: "fuchsia", rarity: "uncommon" },
+  { id: "hydrangea", rarity: "uncommon" },
   { id: "lotus", rarity: "rare" },
   { id: "edelweiss", rarity: "rare" },
+  { id: "orchid", rarity: "rare" },
 ] as const satisfies readonly { id: string; rarity: Rarity }[];
 
 /** Every vegetable, from the quickest to the slowest. Mirrors the backend's Vegetable enum. */
-export const VEGETABLES = ["peas", "carrot", "cabbage", "tomato", "eggplant", "corn", "pumpkin"] as const;
+export const VEGETABLES = [
+  "radish",
+  "peas",
+  "chard",
+  "onion",
+  "turnip",
+  "carrot",
+  "beet",
+  "kohlrabi",
+  "garlic",
+  "cabbage",
+  "leek",
+  "celery",
+  "zucchini",
+  "broccoli",
+  "tomato",
+  "fennel",
+  "eggplant",
+  "bell_pepper",
+  "chili",
+  "okra",
+  "cauliflower",
+  "corn",
+  "artichoke",
+  "pumpkin",
+] as const;
 
 export type FlowerId = (typeof FLOWERS)[number]["id"];
 export type VegetableId = (typeof VEGETABLES)[number];
@@ -58,6 +103,8 @@ export type Garden = {
   /** The market trades only by day: false while the corgi sleeps. */
   marketOpen: boolean;
   seeds: Record<SeedKind, number>;
+  /** Vegetable seeds bought at the market and not planted yet, and how many of each. */
+  vegetableSeeds: Partial<Record<VegetableId, number>>;
   /** True in the answer to the day's first visit, which brought the free seed. */
   freeSeed: boolean;
   prices: Record<SeedKind, number>;

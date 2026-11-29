@@ -53,10 +53,14 @@ class TesterService {
         repository.skipDay(requireTester(user));
     }
 
-    /** A handful of seeds to plant at once. */
+    /** A handful of flower seeds and a seed of every vegetable to plant at once. */
     @Transactional
     void addSeeds(TelegramUser user) {
-        repository.addSeeds(requireTester(user), GardenRules.TESTER_COMMON_SEEDS, GardenRules.TESTER_RARE_SEEDS);
+        long userId = requireTester(user);
+        repository.addSeeds(userId, GardenRules.TESTER_COMMON_SEEDS, GardenRules.TESTER_RARE_SEEDS);
+        for (Vegetable vegetable : Vegetable.values()) {
+            garden.addVegetableSeeds(userId, vegetable, GardenRules.TESTER_VEGETABLE_SEEDS);
+        }
     }
 
     /** Everything in the beds blooms now, so picking and the collection can be checked without waiting days. */
@@ -78,7 +82,7 @@ class TesterService {
         }
     }
 
-    /** Deletes the pet, coins, decor, garden and forest; the next visit hatches a new pet as for a new user. */
+    /** Deletes the pet, coins, decor, garden with its seeds and forest; the next visit hatches a new pet as for a new user. */
     @Transactional
     void startOver(TelegramUser user) {
         repository.deleteProgress(requireTester(user));

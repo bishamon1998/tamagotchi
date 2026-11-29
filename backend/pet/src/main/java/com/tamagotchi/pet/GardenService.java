@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * The garden: flower seed packets (one free a day, more for coins) and vegetables bought by name, planting, daily watering, picking bloomed flowers into the
+ * The garden: flower seed packets (one free a day, more for coins) and vegetable seeds bought at the market, planting, daily watering, picking bloomed flowers into the
  * basket, and selling them at the market or putting one in the vase at home. Plants that stayed dry too long die and
  * free their bed. Three beds come free and more are bought with coins. Every change locks the wallet first and the garden second, always
  * in that order, so two requests cannot deadlock. Refusals are 409 Conflict, including a bed not bought yet; a bed
@@ -55,6 +55,17 @@ class GardenService {
         return view(userId, now);
     }
 
+    /** Buys one seed of the vegetable at the market, to plant later. */
+    @Transactional
+    GardenView buySeed(long userId, Vegetable vegetable) {
+        Instant now = clock.instant();
+        requireMarketOpen(userId, now);
+        wallets.spend(userId, vegetable.seedPrice(), CoinReason.SEEDS, vegetable.id(), now);
+        garden.lockSeeds(userId);
+        garden.addVegetableSeeds(userId, vegetable, 1);
+        return view(userId, now);
+    }
+
     /** Buys the next bed, at the price for how many the user already has. */
     @Transactional
     GardenView buyBed(long userId) {
@@ -90,14 +101,16 @@ class GardenService {
         return view(userId, now);
     }
 
-    /** Buys the vegetable's seed and plants it in an empty bed; the user sees what grows from the start. */
+    /** Plants one of the user's seeds of the vegetable in an empty bed; the user sees what grows from the start. */
     @Transactional
     GardenView plant(long userId, int bed, Vegetable vegetable) {
         Instant now = clock.instant();
         wallets.lock(userId);
         garden.lockSeeds(userId);
         requireEmptyBed(userId, bed, GameDay.of(now));
-        wallets.spend(userId, vegetable.seedPrice(), CoinReason.SEEDS, vegetable.id(), now);
+        if (!garden.takeVegetableSeed(userId, vegetable)) {
+            throw conflict("No seeds of this vegetable");
+        }
         garden.plant(userId, new Plant(bed, vegetable, null, GameDay.of(now), 0, null));
         return view(userId, now);
     }
@@ -185,7 +198,7 @@ class GardenService {
                 living.add(plant);
             }
         }
-        return new GardenView(wallets.coins(userId), garden.beds(userId), !pets.asleepAt(userId, now), seeds, freeSeed, living, garden.basket(userId),
+        return new GardenView(wallets.coins(userId), garden.beds(userId), !pets.asleepAt(userId, now), seeds, garden.vegetableSeeds(userId), freeSeed, living, garden.basket(userId),
                 garden.vase(userId).orElse(null), garden.discovered(userId), today);
     }
 

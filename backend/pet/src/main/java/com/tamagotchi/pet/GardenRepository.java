@@ -47,6 +47,39 @@ class GardenRepository {
                 .update();
     }
 
+    /** The vegetable seeds the user has, in catalogue order. */
+    Map<Vegetable, Integer> vegetableSeeds(long userId) {
+        Map<String, Integer> counts = new HashMap<>();
+        jdbc.sql(GardenSql.FIND_VEGETABLE_SEEDS)
+                .param("userId", userId)
+                .query((row, rowNumber) -> Map.entry(row.getString("vegetable"), row.getInt("count")))
+                .list()
+                .forEach(entry -> counts.put(entry.getKey(), entry.getValue()));
+        Map<Vegetable, Integer> seeds = new LinkedHashMap<>();
+        for (Vegetable vegetable : Vegetable.values()) {
+            if (counts.containsKey(vegetable.id())) {
+                seeds.put(vegetable, counts.get(vegetable.id()));
+            }
+        }
+        return seeds;
+    }
+
+    void addVegetableSeeds(long userId, Vegetable vegetable, int count) {
+        jdbc.sql(GardenSql.ADD_VEGETABLE_SEED)
+                .param("userId", userId)
+                .param("vegetable", vegetable.id())
+                .param("count", count)
+                .update();
+    }
+
+    /** Takes one seed of the vegetable; false when the user has none. */
+    boolean takeVegetableSeed(long userId, Vegetable vegetable) {
+        return jdbc.sql(GardenSql.TAKE_VEGETABLE_SEED)
+                .param("userId", userId)
+                .param("vegetable", vegetable.id())
+                .update() == 1;
+    }
+
     /** How many beds the user has. */
     int beds(long userId) {
         return jdbc.sql(GardenSql.FIND_BEDS).param("userId", userId).query(Integer.class).single();

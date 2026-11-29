@@ -75,6 +75,7 @@ final class TesterSql {
     static final String DELETE_PLANTS = "DELETE FROM garden_plants WHERE user_id = :userId";
     static final String DELETE_DISCOVERED = "DELETE FROM discovered_flowers WHERE user_id = :userId";
     static final String DELETE_BASKET = "DELETE FROM garden_basket WHERE user_id = :userId";
+    static final String DELETE_VEGETABLE_SEEDS = "DELETE FROM vegetable_seeds WHERE user_id = :userId";
     static final String DELETE_FOREST = "DELETE FROM forests WHERE user_id = :userId";
     static final String DELETE_MUSHROOMS = "DELETE FROM forest_mushrooms WHERE user_id = :userId";
     static final String DELETE_DISCOVERED_MUSHROOMS = "DELETE FROM discovered_mushrooms WHERE user_id = :userId";
