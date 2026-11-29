@@ -63,22 +63,64 @@
 
 /* Put to bed, the pet sleeps for hours: a slow snore with a "z" until it wakes up. */
 .pet-sprite--asleep {
-  background-image: url("../assets/pet/corgi-sleep.png");
-  animation: pet-sprite-sleep 3.2s step-end infinite;
+  background-image: url("../assets/pet/corgi-sleep-01.png");
+  animation: pet-sprite-sleep 4.4s step-end infinite;
   cursor: default;
 }
 
 @keyframes pet-sprite-sleep {
-  0% { background-image: url("../assets/pet/corgi-sleep.png"); }
-  50% { background-image: url("../assets/pet/corgi-sleep-z.png"); }
+  /* It breathes in slowly, holds still while it snores, and breathes out as slowly. */
+  0% { background-image: url("../assets/pet/corgi-sleep-01.png"); }
+  9.09% { background-image: url("../assets/pet/corgi-sleep-02.png"); }
+  18.18% { background-image: url("../assets/pet/corgi-sleep-03.png"); }
+  27.27% { background-image: url("../assets/pet/corgi-sleep-04.png"); }
+  36.36% { background-image: url("../assets/pet/corgi-sleep-05.png"); }
+  72.73% { background-image: url("../assets/pet/corgi-sleep-04.png"); }
+  81.82% { background-image: url("../assets/pet/corgi-sleep-03.png"); }
+  90.91% { background-image: url("../assets/pet/corgi-sleep-02.png"); }
 }
 
+/* Hungry: it licks its nose and drools, ears down. */
 .pet-sprite--hungry {
-  background-image: url("../assets/pet/corgi-hungry.png");
+  background-image: url("../assets/pet/corgi-hungry-01.png");
+  animation: pet-sprite-hungry 4s step-end infinite;
 }
 
+@keyframes pet-sprite-hungry {
+  0% { background-image: url("../assets/pet/corgi-hungry-01.png"); }
+  6.25% { background-image: url("../assets/pet/corgi-hungry-02.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-hungry-03.png"); }
+  18.75% { background-image: url("../assets/pet/corgi-hungry-04.png"); }
+  25% { background-image: url("../assets/pet/corgi-hungry-05.png"); }
+  31.25% { background-image: url("../assets/pet/corgi-hungry-06.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-hungry-07.png"); }
+  43.75% { background-image: url("../assets/pet/corgi-hungry-08.png"); }
+  50% { background-image: url("../assets/pet/corgi-hungry-09.png"); }
+  56.25% { background-image: url("../assets/pet/corgi-hungry-10.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-hungry-11.png"); }
+  68.75% { background-image: url("../assets/pet/corgi-hungry-12.png"); }
+  75% { background-image: url("../assets/pet/corgi-hungry-13.png"); }
+  81.25% { background-image: url("../assets/pet/corgi-hungry-14.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-hungry-15.png"); }
+  93.75% { background-image: url("../assets/pet/corgi-hungry-16.png"); }
+}
+
+/* Bored: heavy eyelids, a slow sway of the tail. It starts from the still bored pose. */
 .pet-sprite--bored {
   background-image: url("../assets/pet/corgi-bored.png");
+  animation: pet-sprite-bored 3.15s step-end infinite;
+}
+
+@keyframes pet-sprite-bored {
+  0% { background-image: url("../assets/pet/corgi-bored.png"); }
+  11.11% { background-image: url("../assets/pet/corgi-bored-01.png"); }
+  22.22% { background-image: url("../assets/pet/corgi-bored-02.png"); }
+  33.33% { background-image: url("../assets/pet/corgi-bored-03.png"); }
+  44.44% { background-image: url("../assets/pet/corgi-bored-04.png"); }
+  55.56% { background-image: url("../assets/pet/corgi-bored-05.png"); }
+  66.67% { background-image: url("../assets/pet/corgi-bored-06.png"); }
+  77.78% { background-image: url("../assets/pet/corgi-bored-07.png"); }
+  88.89% { background-image: url("../assets/pet/corgi-bored-08.png"); }
 }
 
 .pet-sprite--tired {
@@ -93,18 +135,44 @@
 }
 
 /* Reactions play once on top of the mood; the component then returns to the mood. */
+/* Food and treat frames are 16 px taller, for the bowl or the biscuit on the floor in front of the paws. The extra
+   height hangs below the paws, so the pet does not move up. */
 .pet-sprite--react-feed,
 .pet-sprite--react-treat {
-  animation: pet-sprite-chew 2.4s step-end;
+  height: calc(86px * var(--pet-scale));
+  margin-bottom: calc(-16px * var(--pet-scale));
 }
 
-@keyframes pet-sprite-chew {
-  0%, 25%, 50%, 75% {
-    background-image: url("../assets/pet/corgi-happy.png");
-  }
-  12.5%, 37.5%, 62.5%, 87.5%, 100% {
-    background-image: url("../assets/pet/corgi-happy-chew.png");
-  }
+/* Food: it bends down to the bowl, eats, and sits up content. */
+.pet-sprite--react-feed {
+  animation: pet-sprite-feed 2.4s step-end;
+}
+
+@keyframes pet-sprite-feed {
+  0% { background-image: url("../assets/pet/corgi-feed-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-feed-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-feed-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-feed-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-feed-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-feed-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-feed-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-feed-08.png"); }
+}
+
+/* Treat: it bends down to the biscuit, picks it up and crunches it. */
+.pet-sprite--react-treat {
+  animation: pet-sprite-treat 2.4s step-end;
+}
+
+@keyframes pet-sprite-treat {
+  0% { background-image: url("../assets/pet/corgi-treat-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-treat-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-treat-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-treat-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-treat-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-treat-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-treat-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-treat-08.png"); }
 }
 
 /* Hops of 6 sprite pixels, so the pet stays on the pixel grid at its peak. It slows down going up and speeds up
