@@ -109,36 +109,30 @@
 
 /* Hops of 6 sprite pixels, so the pet stays on the pixel grid at its peak. It slows down going up and speeds up
    falling back, like a real jump. */
-.pet-sprite--react-play,
 .pet-sprite--react-touch {
   --pet-hop: calc(-6px * var(--pet-scale));
 }
 
-/* Play: the ball rolls up, the corgi catches it, tosses it with a hop, it lands on its head (a heart), then rolls
-   off by its tail while the corgi beams. The hop starts with the toss. */
+/* Play: the ball drops onto the corgi's head, rolls down its face, and it catches the ball in its mouth and holds it. */
 .pet-sprite--react-play {
   background-image: url("../assets/pet/corgi-play-01.png");
-  animation:
-    pet-sprite-ball 1.8s step-end,
-    pet-sprite-hop 0.4s 0.74s;
+  animation: pet-sprite-ball 1.76s step-end;
 }
 
 @keyframes pet-sprite-ball {
   0% { background-image: url("../assets/pet/corgi-play-01.png"); }
-  4.35% { background-image: url("../assets/pet/corgi-play-02.png"); }
-  8.7% { background-image: url("../assets/pet/corgi-play-03.png"); }
-  19.57% { background-image: url("../assets/pet/corgi-play-04.png"); }
-  23.19% { background-image: url("../assets/pet/corgi-play-05.png"); }
-  26.81% { background-image: url("../assets/pet/corgi-play-06.png"); }
-  41.3% { background-image: url("../assets/pet/corgi-play-07.png"); }
-  44.93% { background-image: url("../assets/pet/corgi-play-08.png"); }
-  48.55% { background-image: url("../assets/pet/corgi-play-09.png"); }
-  52.9% { background-image: url("../assets/pet/corgi-play-10.png"); }
-  71.01% { background-image: url("../assets/pet/corgi-play-11.png"); }
-  74.64% { background-image: url("../assets/pet/corgi-play-12.png"); }
-  78.26% { background-image: url("../assets/pet/corgi-play-13.png"); }
-  81.88% { background-image: url("../assets/pet/corgi-play-14.png"); }
-  100% { background-image: url("../assets/pet/corgi-play-14.png"); }
+  5.11% { background-image: url("../assets/pet/corgi-play-02.png"); }
+  10.23% { background-image: url("../assets/pet/corgi-play-03.png"); }
+  15.34% { background-image: url("../assets/pet/corgi-play-04.png"); }
+  20.45% { background-image: url("../assets/pet/corgi-play-05.png"); }
+  25.57% { background-image: url("../assets/pet/corgi-play-06.png"); }
+  31.82% { background-image: url("../assets/pet/corgi-play-07.png"); }
+  38.07% { background-image: url("../assets/pet/corgi-play-08.png"); }
+  44.32% { background-image: url("../assets/pet/corgi-play-09.png"); }
+  53.41% { background-image: url("../assets/pet/corgi-play-10.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-play-11.png"); }
+  71.59% { background-image: url("../assets/pet/corgi-play-12.png"); }
+  100% { background-image: url("../assets/pet/corgi-play-12.png"); }
 }
 
 @keyframes pet-sprite-hop {
