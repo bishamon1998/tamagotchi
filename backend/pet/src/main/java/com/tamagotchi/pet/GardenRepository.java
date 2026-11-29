@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -112,6 +113,41 @@ class GardenRepository {
                 .update();
     }
 
+    void compost(long userId, Plant plant) {
+        jdbc.sql(GardenSql.COMPOST)
+                .param("userId", userId)
+                .param("bed", plant.bed())
+                .param("waterings", plant.waterings())
+                .update();
+    }
+
+    GardenSupplies supplies(long userId) {
+        return jdbc.sql(GardenSql.FIND_SUPPLIES)
+                .param("userId", userId)
+                .query((row, rowNumber) -> new GardenSupplies(row.getBoolean("greenhouse"), row.getInt("trellises"),
+                        row.getInt("compost")))
+                .single();
+    }
+
+    void buyGreenhouse(long userId) {
+        jdbc.sql(GardenSql.BUY_GREENHOUSE).param("userId", userId).update();
+    }
+
+    /** Adds (or with a negative change, uses up) supplies in hand. */
+    void addSupplies(long userId, Supply supply, int change) {
+        String sql = supply == Supply.TRELLIS ? GardenSql.ADD_TRELLISES : GardenSql.ADD_COMPOST;
+        jdbc.sql(sql).param("userId", userId).param("change", change).update();
+    }
+
+    /** The beds that have a trellis on them. */
+    Set<Integer> trellisBeds(long userId) {
+        return new TreeSet<>(jdbc.sql(GardenSql.FIND_TRELLIS_BEDS).param("userId", userId).query(Integer.class).list());
+    }
+
+    void putTrellis(long userId, int bed) {
+        jdbc.sql(GardenSql.PUT_TRELLIS).param("userId", userId).param("bed", bed).update();
+    }
+
     void clearBed(long userId, int bed) {
         jdbc.sql(GardenSql.CLEAR_BED).param("userId", userId).param("bed", bed).update();
     }
@@ -173,7 +209,8 @@ class GardenRepository {
                 row.getString("seed") == null ? null : SeedKind.byId(row.getString("seed")).orElseThrow(),
                 row.getDate("planted_day").toLocalDate(),
                 row.getInt("waterings"),
-                toDay(row.getDate("last_watered_day")));
+                toDay(row.getDate("last_watered_day")),
+                row.getBoolean("composted"));
     }
 
     private static LocalDate toDay(Date date) {

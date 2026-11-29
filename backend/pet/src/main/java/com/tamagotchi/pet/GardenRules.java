@@ -13,6 +13,18 @@ final class GardenRules {
     /** What the fourth, fifth and sixth bed cost: each more than the last, a goal to save up for. */
     static final int[] BED_PRICES = {100, 200, 350};
 
+    /** The greenhouse has beds of its own, numbered after the garden's; heat-loving vegetables grow only there. */
+    static final int GREENHOUSE_BEDS = 3;
+    static final int GREENHOUSE_PRICE = 300;
+    /** Every bed number there is: the garden's, then the greenhouse's. */
+    static final int ALL_BEDS = MAX_BEDS + GREENHOUSE_BEDS;
+
+    /** A trellis stays on its bed for good; climbing vegetables cannot be planted without one. */
+    static final int TRELLIS_PRICE = 30;
+    /** A bag of compost speeds one plant up by this many days of growth, once. */
+    static final int COMPOST_PRICE = 15;
+    static final int COMPOST_DAYS = 1;
+
     /** A plant that missed this many whole days of water wilts; watering it saves it. */
     static final int DRY_DAYS_TO_WILT = 1;
     /** A plant that missed this many whole days in a row dies, and its bed is free again. */
@@ -34,5 +46,9 @@ final class GardenRules {
     static final int TESTER_VEGETABLE_SEEDS = 1;
 
     private GardenRules() {
+    }
+
+    static boolean inGreenhouse(int bed) {
+        return bed >= MAX_BEDS;
     }
 }

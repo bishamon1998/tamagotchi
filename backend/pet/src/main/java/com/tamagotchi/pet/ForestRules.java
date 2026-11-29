@@ -14,6 +14,9 @@ final class ForestRules {
     /** ...and this many, so finding one is a small event and the forest pays less than the garden. */
     static final int MOST_MUSHROOMS = 3;
 
+    /** A rainy day brings this many more mushrooms. */
+    static final int RAIN_EXTRA_MUSHROOMS = 1;
+
     /** Chances (out of 100) of a common, uncommon and rare mushroom. */
     static final int[] ODDS = {70, 25, 5};
 

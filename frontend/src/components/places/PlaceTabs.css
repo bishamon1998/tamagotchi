@@ -1,6 +1,7 @@
 .place-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Five places share a phone's width evenly; a long name breaks onto two lines instead of widening the page. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-inner);
@@ -15,8 +16,10 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   cursor: pointer;
 }
 

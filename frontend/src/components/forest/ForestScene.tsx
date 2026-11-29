@@ -11,14 +11,15 @@ type Props = {
   onPick: (standing: Standing) => void;
   /** Evening falls on the forest while the corgi sleeps, as in the garden. */
   night: boolean;
+  raining: boolean;
   /** The corgi, drawn on the clearing beside the mushrooms. */
   pet: ReactNode;
 };
 
 /** The forest clearing with the day's mushrooms and the corgi; each mushroom is a button that picks it. */
-export function ForestScene({ mushrooms, mushroomLabel, disabled, onPick, night, pet }: Props) {
+export function ForestScene({ mushrooms, mushroomLabel, disabled, onPick, night, raining, pet }: Props) {
   return (
-    <PlaceScene className="forest-scene" night={night}>
+    <PlaceScene className="forest-scene" night={night} raining={raining}>
       {mushrooms.map((standing) => (
         <button
           key={standing.spot}

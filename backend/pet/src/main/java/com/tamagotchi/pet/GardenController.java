@@ -1,5 +1,6 @@
 package com.tamagotchi.pet;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -25,30 +26,33 @@ import com.tamagotchi.miniapp.TelegramUser;
 class GardenController {
 
     /**
-     * {@code vegetableSeeds} maps each vegetable the user has seeds of to how many. {@code crops} is the catalogue of
+     * {@code raining} says it rains today, which waters the beds outside. {@code supplies} are the trellises and compost
+     * in hand and their prices at the market. {@code greenhouseBeds} lists the greenhouse's beds once it is bought;
+     * until then {@code greenhousePrice} is what it costs (null after). {@code vegetableSeeds} maps each vegetable the user has seeds of to how many. {@code crops} is the catalogue of
      * everything that grows; {@code basket} maps each picked crop to how many are in
      * it; {@code vase} is the flower in the vase at home or null. {@code beds} lists only the beds the user has;
      * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought). {@code marketOpen} is
      * false while the pet sleeps: the market trades only by day. {@code mushrooms} is the forest's catalogue, so the
      * market can price the mushrooms in the basket.
      */
-    record Garden(int coins, boolean marketOpen, Seeds seeds, Map<String, Integer> vegetableSeeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
+    record Garden(int coins, boolean marketOpen, boolean raining, Seeds seeds, Map<String, Integer> vegetableSeeds,
+                  Supplies supplies, Integer greenhousePrice, List<Bed> greenhouseBeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
                   List<MushroomInfo> mushrooms, List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket,
                   String vase, List<String> discovered) {
 
         static Garden of(GardenView view) {
-            List<Bed> beds = IntStream.range(0, view.beds())
-                    .mapToObj(bed -> new Bed(bed, view.plants().stream()
-                            .filter(plant -> plant.bed() == bed)
-                            .findFirst()
-                            .map(plant -> Growing.of(plant, view))
-                            .orElse(null)))
-                    .toList();
+            List<Bed> beds = IntStream.range(0, view.beds()).mapToObj(bed -> Bed.of(bed, view)).toList();
+            boolean greenhouse = view.supplies().greenhouse();
+            List<Bed> greenhouseBeds = greenhouse
+                    ? IntStream.range(GardenRules.MAX_BEDS, GardenRules.ALL_BEDS).mapToObj(bed -> Bed.of(bed, view)).toList()
+                    : List.of();
             Map<String, Integer> vegetableSeeds = new LinkedHashMap<>();
             view.vegetableSeeds().forEach((vegetable, count) -> vegetableSeeds.put(vegetable.id(), count));
             Map<String, Integer> basket = new LinkedHashMap<>();
             view.basket().forEach((produce, count) -> basket.put(produce.id(), count));
-            return new Garden(view.coins(), view.marketOpen(), new Seeds(view.seeds().common(), view.seeds().rare()), vegetableSeeds,
+            return new Garden(view.coins(), view.marketOpen(), view.raining(), new Seeds(view.seeds().common(), view.seeds().rare()),
+                    vegetableSeeds, Supplies.of(view.supplies()), greenhouse ? null : GardenRules.GREENHOUSE_PRICE,
+                    greenhouseBeds,
                     view.freeSeedGiven(),
                     new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), Crop.all().map(CropInfo::of).toList(),
                     MushroomInfo.all(), beds,
@@ -62,40 +66,60 @@ class GardenController {
     record Seeds(int common, int rare) {
     }
 
+    /** Trellises and bags of compost in hand, and what one more of each costs at the market. */
+    record Supplies(int trellises, int compost, int trellisPrice, int compostPrice) {
+
+        static Supplies of(GardenSupplies supplies) {
+            return new Supplies(supplies.trellises(), supplies.compost(), Supply.TRELLIS.price(), Supply.COMPOST.price());
+        }
+    }
+
     record Prices(int common, int rare) {
     }
 
     /**
      * One crop in the catalogue: {@code kind} is flower or vegetable; {@code price} is what the market pays;
      * {@code seedPrice} is what planting a vegetable costs (null for flowers, which come from seed packets);
-     * {@code rarity} is common, uncommon or rare for flowers (null for vegetables).
+     * {@code rarity} is common, uncommon or rare for flowers (null for vegetables); {@code needs} lists what a vegetable
+     * needs besides a seed: greenhouse, trellis or both.
      */
-    record CropInfo(String id, String kind, int growDays, int price, Integer seedPrice, String rarity) {
+    record CropInfo(String id, String kind, int growDays, int price, Integer seedPrice, String rarity, List<String> needs) {
 
         static CropInfo of(Crop crop) {
             return switch (crop) {
                 case Flower flower -> new CropInfo(flower.id(), "flower", flower.growDays(), flower.price(), null,
-                        flower.rarity().name().toLowerCase(Locale.ROOT));
+                        flower.rarity().name().toLowerCase(Locale.ROOT), List.of());
                 case Vegetable vegetable -> new CropInfo(vegetable.id(), "vegetable", vegetable.growDays(),
-                        vegetable.price(), vegetable.seedPrice(), null);
+                        vegetable.price(), vegetable.seedPrice(), null,
+                        Arrays.stream(GrowingNeed.values()).filter(vegetable::needs).map(GrowingNeed::id).toList());
             };
         }
     }
 
-    /** {@code plant} is null for an empty bed. */
-    record Bed(int bed, Growing plant) {
+    /** {@code plant} is null for an empty bed; {@code trellis} says a trellis stands on it. */
+    record Bed(int bed, Growing plant, boolean trellis) {
+
+        static Bed of(int bed, GardenView view) {
+            Growing plant = view.plants().stream()
+                    .filter(growing -> growing.bed() == bed)
+                    .findFirst()
+                    .map(growing -> Growing.of(growing, view))
+                    .orElse(null);
+            return new Bed(bed, plant, view.trellisBeds().contains(bed));
+        }
     }
 
     /**
      * {@code stage} is seed, sprout, bud or bloom (ripe, for a vegetable); {@code crop} is null for a flower until it
-     * blooms; {@code waterings} is how many days it has been watered.
+     * blooms; {@code waterings} is how many days of growth it has had (watering or compost); {@code composted} says it
+     * has had its compost.
      */
-    record Growing(String stage, boolean wilting, boolean wateredToday, String crop, int waterings) {
+    record Growing(String stage, boolean wilting, boolean wateredToday, String crop, int waterings, boolean composted) {
 
         static Growing of(Plant plant, GardenView view) {
             boolean known = plant.bloomed() || plant.crop() instanceof Vegetable;
             return new Growing(plant.stage().name().toLowerCase(Locale.ROOT), plant.wilting(view.today()),
-                    plant.wateredOn(view.today()), known ? plant.crop().id() : null, plant.waterings());
+                    plant.wateredOn(view.today()), known ? plant.crop().id() : null, plant.waterings(), plant.composted());
         }
     }
 
@@ -119,6 +143,28 @@ class GardenController {
             return Garden.of(garden.buySeed(user.id(), seed.get()));
         }
         return Garden.of(garden.buySeed(user.id(), vegetable(kind)));
+    }
+
+    @PostMapping("/api/v1/garden/greenhouse/purchase")
+    Garden buyGreenhouse(TelegramUser user) {
+        return Garden.of(garden.buyGreenhouse(user.id()));
+    }
+
+    /** {@code supply} is trellis or compost. */
+    @PostMapping("/api/v1/garden/supplies/{supply}/purchase")
+    Garden buySupply(TelegramUser user, @PathVariable String supply) {
+        return Garden.of(garden.buySupply(user.id(), Supply.byId(supply)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown supply: " + supply))));
+    }
+
+    @PostMapping("/api/v1/garden/beds/{bed}/trellis")
+    Garden putTrellis(TelegramUser user, @PathVariable int bed) {
+        return Garden.of(garden.putTrellis(user.id(), bed));
+    }
+
+    @PostMapping("/api/v1/garden/beds/{bed}/compost")
+    Garden compost(TelegramUser user, @PathVariable int bed) {
+        return Garden.of(garden.compost(user.id(), bed));
     }
 
     @PostMapping("/api/v1/garden/beds/purchase")

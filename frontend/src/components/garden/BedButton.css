@@ -1,0 +1,49 @@
+/* A bed is a 22x8 room-pixel picture at (--bed-x, --bed-y), set by its scene. The button reaches up over the plant, so
+   tapping the plant selects its bed too. */
+.garden-bed {
+  --bed-x: 0;
+  --bed-y: 0;
+  position: absolute;
+  left: calc((var(--bed-x) - 1) * 1px * var(--pixel-scale));
+  top: calc((var(--bed-y) - 20) * 1px * var(--pixel-scale));
+  width: calc(24px * var(--pixel-scale));
+  height: calc(30px * var(--pixel-scale));
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  /* The bed itself, at the bottom of the button, 2 room pixels above its edge. */
+  background: url("../../assets/garden/bed.png") center bottom calc(2px * var(--pixel-scale)) /
+    calc(22px * var(--pixel-scale)) calc(8px * var(--pixel-scale)) no-repeat;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.garden-bed--selected,
+.garden-bed:focus-visible {
+  border-color: var(--color-on-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+/* Plants are 26x36 pictures drawn at the pet's scale, like the corgi; one stands in the middle of its bed, its foot on
+   the soil. */
+.garden-bed__plant {
+  position: absolute;
+  left: 50%;
+  bottom: calc(6px * var(--pixel-scale));
+  width: calc(26px * var(--pet-scale));
+  height: calc(36px * var(--pet-scale));
+  translate: -50% 0;
+  image-rendering: pixelated;
+}
+
+/* The trellis, 22x34 at the pet's scale, stands behind the plant with its feet in the soil. */
+.garden-bed__trellis {
+  position: absolute;
+  left: 50%;
+  bottom: calc(5px * var(--pixel-scale));
+  width: calc(22px * var(--pet-scale));
+  height: calc(34px * var(--pet-scale));
+  translate: -50% 0;
+  image-rendering: pixelated;
+}

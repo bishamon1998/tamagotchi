@@ -28,7 +28,7 @@ final class GardenSql {
     static final String ADD_BED = "UPDATE gardens SET beds = beds + 1 WHERE user_id = :userId";
 
     static final String FIND_PLANTS = """
-            SELECT bed, crop, seed, planted_day, waterings, last_watered_day
+            SELECT bed, crop, seed, planted_day, waterings, last_watered_day, composted
             FROM garden_plants
             WHERE user_id = :userId
             ORDER BY bed
@@ -44,6 +44,24 @@ final class GardenSql {
             SET waterings = :waterings, last_watered_day = :lastWateredDay
             WHERE user_id = :userId AND bed = :bed
             """;
+
+    static final String COMPOST = """
+            UPDATE garden_plants
+            SET waterings = :waterings, composted = TRUE
+            WHERE user_id = :userId AND bed = :bed
+            """;
+
+    static final String FIND_SUPPLIES = "SELECT greenhouse, trellises, compost FROM gardens WHERE user_id = :userId";
+
+    static final String BUY_GREENHOUSE = "UPDATE gardens SET greenhouse = TRUE WHERE user_id = :userId";
+
+    static final String ADD_TRELLISES = "UPDATE gardens SET trellises = trellises + :change WHERE user_id = :userId";
+
+    static final String ADD_COMPOST = "UPDATE gardens SET compost = compost + :change WHERE user_id = :userId";
+
+    static final String FIND_TRELLIS_BEDS = "SELECT bed FROM garden_trellises WHERE user_id = :userId";
+
+    static final String PUT_TRELLIS = "INSERT INTO garden_trellises (user_id, bed) VALUES (:userId, :bed)";
 
     static final String CLEAR_BED = "DELETE FROM garden_plants WHERE user_id = :userId AND bed = :bed";
 

@@ -1,9 +1,8 @@
 import "./GardenScene.css";
 import type { ReactNode } from "react";
 import type { Bed } from "../../garden/garden";
-import { plantImage } from "../../garden/gardenArt";
-import { WateringCan } from "./WateringCan";
 import { PlaceScene } from "../places/PlaceScene";
+import { BedButton } from "./BedButton";
 
 type Props = {
   beds: Bed[];
@@ -17,6 +16,7 @@ type Props = {
   onWateringEnd: () => void;
   /** Evening falls on the garden while the corgi sleeps, as the lights go down at home. */
   night: boolean;
+  raining: boolean;
   /** The corgi, drawn on the lawn beside the beds. */
   pet: ReactNode;
 };
@@ -25,22 +25,20 @@ type Props = {
  * The garden with its beds and the corgi; each bed is a button that selects it and shows what grows in it. Places for
  * beds not bought yet show as unclaimed plots.
  */
-export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, watering, onWateringEnd, night, pet }: Props) {
+export function GardenScene({ beds, maxBeds, selected, bedLabel, onSelect, watering, onWateringEnd, night, raining, pet }: Props) {
   const plots = Math.max(0, maxBeds - beds.length);
   return (
-    <PlaceScene className="garden-scene" night={night}>
+    <PlaceScene className="garden-scene" night={night} raining={raining}>
       {beds.map((bed) => (
-        <button
+        <BedButton
           key={bed.bed}
-          className={bed.bed === selected ? "garden-bed garden-bed--selected" : "garden-bed"}
-          type="button"
-          aria-label={bedLabel(bed)}
-          aria-pressed={bed.bed === selected}
-          onClick={() => onSelect(bed.bed)}
-        >
-          {bed.plant && <img className="garden-bed__plant" src={plantImage(bed.plant)} alt="" />}
-          {watering?.bed === bed.bed && <WateringCan key={watering.id} onEnd={onWateringEnd} />}
-        </button>
+          bed={bed}
+          selected={bed.bed === selected}
+          label={bedLabel(bed)}
+          wateringId={watering?.bed === bed.bed ? watering.id : null}
+          onSelect={() => onSelect(bed.bed)}
+          onWateringEnd={onWateringEnd}
+        />
       ))}
       {Array.from({ length: plots }, (_, index) => (
         <div key={index} className="garden-plot" aria-hidden="true" />

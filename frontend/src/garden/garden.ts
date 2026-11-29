@@ -79,7 +79,8 @@ export type ProduceId = CropId | MushroomId;
 
 /**
  * One crop in the catalogue: days of watering until it blooms or is ripe, what the market pays, what planting a
- * vegetable costs (null for flowers, which come from seed packets) and a flower's rarity (null for vegetables).
+ * vegetable costs (null for flowers, which come from seed packets), a flower's rarity (null for vegetables) and what a
+ * vegetable needs besides a seed.
  */
 export type CropInfo = {
   id: CropId;
@@ -88,20 +89,36 @@ export type CropInfo = {
   price: number;
   seedPrice: number | null;
   rarity: Rarity | null;
+  needs: GrowingNeed[];
 };
+
+/** Heat-loving vegetables grow only in the greenhouse; climbing ones need a trellis on their bed. */
+export type GrowingNeed = "greenhouse" | "trellis";
+
+/** Trellises and bags of compost in hand, and what one more of each costs at the market. */
+export type Supplies = { trellises: number; compost: number; trellisPrice: number; compostPrice: number };
 
 /**
  * A plant in a bed. `crop` is null for a flower until it blooms, so nobody knows what grows; a vegetable is named from
- * the start. `waterings` is how many days it has been watered.
+ * the start. `waterings` is how many days of growth it has had (watering or compost); `composted` says it has had its
+ * compost, which it gets once.
  */
-export type Growing = { stage: Stage; wilting: boolean; wateredToday: boolean; crop: CropId | null; waterings: number };
+export type Growing = { stage: Stage; wilting: boolean; wateredToday: boolean; crop: CropId | null; waterings: number; composted: boolean };
 
-export type Bed = { bed: number; plant: Growing | null };
+/** A bed in the garden or the greenhouse; `trellis` says a trellis stands on it. */
+export type Bed = { bed: number; plant: Growing | null; trellis: boolean };
 
 export type Garden = {
   coins: number;
   /** The market trades only by day: false while the corgi sleeps. */
   marketOpen: boolean;
+  /** Rain waters the beds outside today, but not the greenhouse. */
+  raining: boolean;
+  supplies: Supplies;
+  /** What the greenhouse costs, or null once it is bought. */
+  greenhousePrice: number | null;
+  /** The greenhouse's beds once it is bought, numbered after the garden's. */
+  greenhouseBeds: Bed[];
   seeds: Record<SeedKind, number>;
   /** Vegetable seeds bought at the market and not planted yet, and how many of each. */
   vegetableSeeds: Partial<Record<VegetableId, number>>;

@@ -6,9 +6,10 @@ import java.time.temporal.ChronoUnit;
 /**
  * A plant in a bed: the crop it will be (a flower stays hidden until it blooms), the seed packet it came from
  * ({@code null} for a vegetable, which is planted by name), the game day it was planted, how many days it was watered
- * and the last of them ({@code null} if never).
+ * and the last of them ({@code null} if never), and whether it has had its compost (which counts as days of growth).
  */
-record Plant(int bed, Crop crop, SeedKind seed, LocalDate plantedDay, int waterings, LocalDate lastWateredDay) {
+record Plant(int bed, Crop crop, SeedKind seed, LocalDate plantedDay, int waterings, LocalDate lastWateredDay,
+             boolean composted) {
 
     /**
      * Seed until the first watering, sprout for the first half of its growth (so even a two-day crop shows one), bud for
@@ -51,6 +52,11 @@ record Plant(int bed, Crop crop, SeedKind seed, LocalDate plantedDay, int wateri
     }
 
     Plant wateredToday(LocalDate today) {
-        return new Plant(bed, crop, seed, plantedDay, waterings + 1, today);
+        return new Plant(bed, crop, seed, plantedDay, waterings + 1, today, composted);
+    }
+
+    /** Compost counts as days of growth, without watering the plant. */
+    Plant withCompost() {
+        return new Plant(bed, crop, seed, plantedDay, waterings + GardenRules.COMPOST_DAYS, lastWateredDay, true);
     }
 }

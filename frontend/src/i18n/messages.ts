@@ -1,5 +1,5 @@
 import type { DecorItemId } from "../decor/decor";
-import type { FlowerId, Rarity, Stage, VegetableId } from "../garden/garden";
+import type { FlowerId, GrowingNeed, Rarity, Stage, VegetableId } from "../garden/garden";
 import type { MushroomId } from "../forest/forest";
 
 const englishPlural = new Intl.PluralRules("en");
@@ -71,7 +71,7 @@ export const messages = {
       close: "Close",
       name: { label: "Pet's name", placeholder: "Name", save: "Save", failed: "Could not save the name. Try again." },
     },
-    places: { label: "Places", home: "Home", garden: "Garden", forest: "Forest", market: "Market" },
+    places: { label: "Places", home: "Home", garden: "Garden", greenhouse: "Green­house", forest: "Forest", market: "Market" },
     market: {
       title: "Market",
       basket: "Basket",
@@ -84,11 +84,20 @@ export const messages = {
       emptyVase: "The vase at home is empty.",
       seeds: "Seeds",
       vegetableSeeds: "Vegetable seeds",
+      supplies: "For the garden",
+      trellis: (price: number, owned: number) => `Trellis, ${coinsEn(price)} (you have ${owned})`,
+      compost: (price: number, owned: number) => `Compost, ${coinsEn(price)} (you have ${owned})`,
       owned: (count: number) => `You have ${count}`,
       failed: "Did not work. Try again.",
     },
+    greenhouse: {
+      title: "Greenhouse",
+      locked: "Tomatoes, eggplants, peppers and okra grow only here.",
+      buy: (price: number) => `Buy the greenhouse for ${coinsEn(price)}`,
+    },
     forest: {
       title: "Forest",
+      raining: "After the rain there are more mushrooms.",
       hint: "Tap a mushroom to pick it.",
       empty: "No mushrooms left today. New ones come up tomorrow.",
       pick: (mushroom: string) => `Pick: ${mushroom}`,
@@ -142,6 +151,10 @@ export const messages = {
       vegetableTerms: (seedPrice: number, days: number, price: number) => `${coinsEn(seedPrice)}, ${countEn(days, "day", "days")}, sells for ${price}`,
       vegetableSeedTerms: (count: number, days: number, price: number) => `${countEn(count, "seed", "seeds")}, ${countEn(days, "day", "days")}, sells for ${price}`,
       noVegetableSeeds: "Vegetable seeds are sold at the market.",
+      raining: "It is raining: the beds outside are watered.",
+      needs: { greenhouse: "Only in the greenhouse", trellis: "Needs a trellis" } satisfies Record<GrowingNeed, string>,
+      putTrellis: (count: number) => `Put up a trellis (${count})`,
+      compost: (count: number) => `Add compost (${count})`,
       plant: { common: (count: number) => `Plant a common seed (${count})`, rare: (count: number) => `Plant a rare seed (${count})` },
       water: "Water",
       watered: "Watered today",
@@ -323,7 +336,7 @@ export const messages = {
       close: "Закрыть",
       name: { label: "Имя питомца", placeholder: "Имя", save: "Сохранить", failed: "Не получилось сохранить имя. Попробуй ещё раз." },
     },
-    places: { label: "Места", home: "Дом", garden: "Сад", forest: "Лес", market: "Рынок" },
+    places: { label: "Места", home: "Дом", garden: "Сад", greenhouse: "Теплица", forest: "Лес", market: "Рынок" },
     market: {
       title: "Рынок",
       basket: "Корзинка",
@@ -336,11 +349,20 @@ export const messages = {
       emptyVase: "Ваза дома пустая.",
       seeds: "Семена",
       vegetableSeeds: "Семена овощей",
+      supplies: "Для сада",
+      trellis: (price: number, owned: number) => `Шпалера, ${coinsRu(price)} (есть ${owned})`,
+      compost: (price: number, owned: number) => `Компост, ${coinsRu(price)} (есть ${owned})`,
       owned: (count: number) => `Есть: ${count}`,
       failed: "Не получилось. Попробуй ещё раз.",
     },
+    greenhouse: {
+      title: "Теплица",
+      locked: "Только здесь растут помидоры, баклажаны, перцы и бамия.",
+      buy: (price: number) => `Купить теплицу за ${coinsRu(price)}`,
+    },
     forest: {
       title: "Лес",
+      raining: "После дождя грибов больше.",
       hint: "Нажми на гриб, чтобы сорвать его.",
       empty: "Сегодня грибов больше нет. Новые вырастут завтра.",
       pick: (mushroom: string) => `Сорвать: ${mushroom}`,
@@ -394,6 +416,10 @@ export const messages = {
       vegetableTerms: (seedPrice: number, days: number, price: number) => `${coinsRu(seedPrice)}, ${countRu(days, "день", "дня", "дней")}, продашь за ${price}`,
       vegetableSeedTerms: (count: number, days: number, price: number) => `${countRu(count, "семечко", "семечка", "семечек")}, ${countRu(days, "день", "дня", "дней")}, продашь за ${price}`,
       noVegetableSeeds: "Семена овощей продаются на рынке.",
+      raining: "Идёт дождь: грядки на улице политы.",
+      needs: { greenhouse: "Только в теплице", trellis: "Нужна шпалера" } satisfies Record<GrowingNeed, string>,
+      putTrellis: (count: number) => `Поставить шпалеру (${count})`,
+      compost: (count: number) => `Удобрить компостом (${count})`,
       plant: { common: (count: number) => `Посадить обычное (${count})`, rare: (count: number) => `Посадить редкое (${count})` },
       water: "Полить",
       watered: "Полито сегодня",

@@ -8,6 +8,7 @@ import { moodOf, type PetState } from "../../pet/petNeeds";
 import { CoinBalance } from "../coins/CoinBalance";
 import { PixelStage } from "../PixelStage";
 import { GardenScene } from "./GardenScene";
+import { GreenhouseScene } from "../greenhouse/GreenhouseScene";
 import flowerBookIcon from "../../assets/icons/flower-book.png";
 import { PlacePet } from "../places/PlacePet";
 import { BedActions } from "./BedActions";
@@ -15,19 +16,25 @@ import { CollectionBookDialog } from "../collection/CollectionBookDialog";
 import { RevealDialog } from "../collection/RevealDialog";
 import { flowerEntries, flowerReveal } from "../../garden/flowerBook";
 
-type Props = { initData: string; pet: PetState; text: Messages };
+/** The two plots the user grows things on: the garden outside, and the greenhouse with beds of its own. */
+export type Plot = "garden" | "greenhouse";
+
+type Props = { plot: Plot; initData: string; pet: PetState; text: Messages };
 
 /**
- * The garden, where the corgi comes along: beds to plant, water every day and pick (a picked flower is shown up close
- * and goes in the basket for the market), and the book of flowers grown so far. Seeds are bought at the market.
+ * The garden or the greenhouse, where the corgi comes along: beds to plant, water every day (rain waters the garden
+ * outside) and pick (a picked flower is shown up close and goes in the basket for the market), trellises and compost,
+ * and the book of flowers grown so far. Seeds and supplies are bought at the market; the greenhouse is bought here.
  */
-export function GardenCard({ initData, pet, text }: Props) {
-  const { garden, pending, failed, plant, water, pick, buyBed } = useGarden(initData);
+export function GardenCard({ plot, initData, pet, text }: Props) {
+  const { garden, pending, failed, plant, water, pick, buyBed, buyGreenhouse, putTrellis, compost } = useGarden(initData);
   const [selected, setSelected] = useState<number | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
   const [picked, setPicked] = useState<FlowerId | null>(null);
   const [watering, setWatering] = useState<{ bed: number; id: number } | null>(null);
   const words = text.garden;
+  const outside = plot === "garden";
+  const title = outside ? words.title : text.greenhouse.title;
 
   if (!garden) {
     return (
@@ -37,39 +44,61 @@ export function GardenCard({ initData, pet, text }: Props) {
     );
   }
 
-  const bed = selected === null ? null : garden.beds[selected];
-  const bedLabel = (item: Bed) => `${words.bed(item.bed + 1)}: ${bedStatus(words, item, garden)}`;
+  const night = moodOf(pet) === "asleep";
+  const corgi = <PlacePet initData={initData} pet={pet} text={text} />;
+  const beds = outside ? garden.beds : garden.greenhouseBeds;
+  const bed = beds.find((item) => item.bed === selected) ?? null;
+  // The greenhouse's beds are numbered after the garden's, but each plot counts its own from 1.
+  const firstBed = outside ? 0 : garden.maxBeds;
+  const bedLabel = (item: Bed) => `${words.bed(item.bed - firstBed + 1)}: ${bedStatus(words, item, garden)}`;
   const pickBed = (item: Bed) => {
     // Only a flower is shown up close: a vegetable was known from the start.
     const crop = item.plant?.crop;
     setPicked(crop && isFlower(crop) ? crop : null);
     pick(item.bed);
   };
+  const sceneProps = {
+    selected,
+    bedLabel,
+    onSelect: setSelected,
+    watering,
+    onWateringEnd: () => setWatering(null),
+    night,
+    pet: corgi,
+  };
 
   return (
     <section className="garden-card" aria-labelledby="garden-title">
       <PixelStage>
-        <GardenScene
-          beds={garden.beds}
-          maxBeds={garden.maxBeds}
-          selected={selected}
-          bedLabel={bedLabel}
-          onSelect={setSelected}
-          watering={watering}
-          onWateringEnd={() => setWatering(null)}
-          night={moodOf(pet) === "asleep"}
-          pet={<PlacePet initData={initData} pet={pet} text={text} />}
-        />
+        {outside ? (
+          <GardenScene beds={beds} maxBeds={garden.maxBeds} raining={garden.raining} {...sceneProps} />
+        ) : (
+          <GreenhouseScene beds={beds} {...sceneProps} />
+        )}
       </PixelStage>
       <div className="garden-card__heading">
-        <h2 className="garden-card__title" id="garden-title">{words.title}</h2>
+        <h2 className="garden-card__title" id="garden-title">{title}</h2>
         <CoinBalance coins={garden.coins} label={text.coins(garden.coins)} />
       </div>
+      {outside && garden.raining && <p className="garden-card__note">{words.raining}</p>}
       {garden.freeSeed && <p className="garden-card__note" role="status">{words.freeSeed}</p>}
-      {bed ? (
+      {!outside && garden.greenhousePrice !== null ? (
+        <>
+          <p className="garden-card__note">{text.greenhouse.locked}</p>
+          <button
+            className="garden-card__book"
+            type="button"
+            disabled={pending || garden.coins < garden.greenhousePrice}
+            onClick={buyGreenhouse}
+          >
+            {text.greenhouse.buy(garden.greenhousePrice)}
+          </button>
+        </>
+      ) : bed ? (
         <BedActions
           text={words}
           bed={bed}
+          inGreenhouse={!outside}
           garden={garden}
           disabled={pending}
           onPlant={(kind) => plant(bed.bed, kind)}
@@ -78,13 +107,15 @@ export function GardenCard({ initData, pet, text }: Props) {
             water(bed.bed);
           }}
           onPick={() => pickBed(bed)}
+          onTrellis={() => putTrellis(bed.bed)}
+          onCompost={() => compost(bed.bed)}
         />
       ) : (
         <p className="garden-card__note">{words.chooseBed}</p>
       )}
       {failed && <p className="garden-card__error" role="alert">{words.failed}</p>}
       <p className="garden-card__note">{words.seeds(garden.seeds.common, garden.seeds.rare)}</p>
-      {garden.bedPrice !== null && (
+      {outside && garden.bedPrice !== null && (
         <button
           className="garden-card__book"
           type="button"
@@ -94,10 +125,12 @@ export function GardenCard({ initData, pet, text }: Props) {
           {words.buyBed(garden.bedPrice)}
         </button>
       )}
-      <button className="garden-card__book" type="button" onClick={() => setBookOpen(true)}>
-        <img className="garden-card__book-icon" src={flowerBookIcon} alt="" />
-        {words.book.open(garden.discovered.length, FLOWERS.length)}
-      </button>
+      {outside && (
+        <button className="garden-card__book" type="button" onClick={() => setBookOpen(true)}>
+          <img className="garden-card__book-icon" src={flowerBookIcon} alt="" />
+          {words.book.open(garden.discovered.length, FLOWERS.length)}
+        </button>
+      )}
       <CollectionBookDialog
         open={bookOpen}
         title={words.book.title}

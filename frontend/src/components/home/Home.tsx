@@ -17,7 +17,7 @@ type Props = { name: string; tester: boolean; initData: string; pet: PetHome; te
 
 /**
  * Home screen: until the pet has a name, the scene where it arrives; then tabs for the places the user and the corgi
- * go (home, the garden, the forest, the market), the tester tools for testers and party games.
+ * go (home, the garden, the greenhouse, the forest, the market), the tester tools for testers and party games.
  */
 export function Home({ name, tester, initData, pet, text, onReload }: Props) {
   const [demo, setDemo] = useState<PetDemo | null>(null);
@@ -26,7 +26,7 @@ export function Home({ name, tester, initData, pet, text, onReload }: Props) {
   const [placeVersion, setPlaceVersion] = useState(0);
   const showDemo = (request: PetDemoRequest) => setDemo((last) => ({ ...request, id: (last?.id ?? 0) + 1 }));
 
-  // The garden, the forest and the market change coins and the vase, so coming home loads the room again.
+  // The garden, the greenhouse, the forest and the market change coins and the vase, so coming home loads the room again.
   function go(next: Place) {
     if (next === place) return;
     if (next === "home") onReload();
@@ -52,7 +52,10 @@ export function Home({ name, tester, initData, pet, text, onReload }: Props) {
       <h1 className="home__greeting">{text.greeting(name)}</h1>
       <PlaceTabs current={place} text={text.places} onGo={go} />
       {place === "home" && <PetCard initData={initData} home={pet} text={text} demo={demo} />}
-      {place === "garden" && <GardenCard key={placeVersion} initData={initData} pet={pet.pet} text={text} />}
+      {place === "garden" && <GardenCard key={placeVersion} plot="garden" initData={initData} pet={pet.pet} text={text} />}
+      {place === "greenhouse" && (
+        <GardenCard key={placeVersion} plot="greenhouse" initData={initData} pet={pet.pet} text={text} />
+      )}
       {place === "forest" && <ForestCard key={placeVersion} initData={initData} pet={pet.pet} text={text} />}
       {place === "market" && <MarketCard key={placeVersion} initData={initData} text={text} />}
       {tester && (

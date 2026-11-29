@@ -4,6 +4,8 @@
   --color-surface: var(--tg-theme-section-bg-color, #ffffff);
   /* Trodden lawn, a shade darker than the garden picture's grass, marks a place where a bed is not bought yet. */
   --color-plot: #829a4c;
+  /* The grey a rainy day casts over a place. */
+  --color-rain-shade: rgb(40 60 90 / 0.15);
   --color-plot-edge: #4f6a2a;
   --color-stage: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface));
   --color-track: color-mix(in srgb, var(--color-text) 10%, var(--color-surface));

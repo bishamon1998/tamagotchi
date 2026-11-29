@@ -45,6 +45,8 @@ class TesterApiIT {
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("telegram.bot-token", () -> BOT_TOKEN);
         registry.add("telegram.api-url", telegram::url);
+        // No rain, so watering behaves the same whatever the day; rain has its own test.
+        registry.add("weather.rain-chance", () -> 0);
         registry.add("testers.ids", () -> "5001,5002,5003,5004,5005,5006,5007,5008");
     }
 
