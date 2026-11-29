@@ -78,17 +78,23 @@ class TesterApiIT {
         assertThat(seeded.path("seeds").path("rare").asInt()).isEqualTo(2);
         JsonNode plant = bloomed.path("beds").get(0).path("plant");
         assertThat(plant.path("stage").asText()).isEqualTo("bloom");
-        assertThat(bloomed.path("discovered")).containsExactly(plant.path("flower"));
+        assertThat(bloomed.path("discovered")).containsExactly(plant.path("crop"));
     }
 
     @Test
-    void aTesterCanGetOneOfEveryFlower() throws IOException {
+    void aTesterCanGetOneOfEveryCrop() throws IOException {
         status(5007, HttpMethod.POST, "/api/v1/tester/flowers");
 
         JsonNode garden = json(5007, HttpMethod.GET, "/api/v1/garden");
 
-        assertThat(garden.path("basket").size()).isEqualTo(12);
-        assertThat(garden.path("discovered")).hasSize(12);
+        int flowers = 0;
+        for (JsonNode crop : garden.path("crops")) {
+            if (crop.path("kind").asText().equals("flower")) {
+                flowers++;
+            }
+        }
+        assertThat(garden.path("basket").size()).isEqualTo(garden.path("crops").size());
+        assertThat(garden.path("discovered")).hasSize(flowers);
     }
 
     @Test

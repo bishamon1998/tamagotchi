@@ -1,6 +1,9 @@
 package com.tamagotchi.pet;
 
-/** Garden balance: beds, growth, how forgetting to water hurts, seed prices and what the market pays for flowers. */
+/**
+ * Garden balance: beds, how forgetting to water hurts and seed packet prices. Each crop's growth time and market price
+ * are listed with it, in {@link Flower} and {@link Vegetable}.
+ */
 final class GardenRules {
 
     /** Every garden starts with this many beds. */
@@ -9,9 +12,6 @@ final class GardenRules {
     static final int MAX_BEDS = 6;
     /** What the fourth, fifth and sixth bed cost: each more than the last, a goal to save up for. */
     static final int[] BED_PRICES = {100, 200, 350};
-
-    /** A plant grows one stage per day it is watered: seed, sprout, bud, then it blooms on the third watering. */
-    static final int WATERINGS_TO_BLOOM = 3;
 
     /** A plant that missed this many whole days of water wilts; watering it saves it. */
     static final int DRY_DAYS_TO_WILT = 1;
@@ -26,10 +26,6 @@ final class GardenRules {
     static final int[] COMMON_SEED_ODDS = {80, 18, 2};
     static final int[] RARE_SEED_ODDS = {30, 50, 20};
 
-    // What the market pays for a flower, by rarity: common seeds pay back a little, rare seeds are bought to collect.
-    static final int COMMON_FLOWER_PRICE = 8;
-    static final int UNCOMMON_FLOWER_PRICE = 20;
-    static final int RARE_FLOWER_PRICE = 60;
 
     /** Tester tools: seeds to plant at once. */
     static final int TESTER_COMMON_SEEDS = 5;

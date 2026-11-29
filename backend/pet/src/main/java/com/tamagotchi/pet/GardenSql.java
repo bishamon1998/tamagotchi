@@ -28,15 +28,15 @@ final class GardenSql {
     static final String ADD_BED = "UPDATE gardens SET beds = beds + 1 WHERE user_id = :userId";
 
     static final String FIND_PLANTS = """
-            SELECT bed, flower, seed, planted_day, waterings, last_watered_day
+            SELECT bed, crop, seed, planted_day, waterings, last_watered_day
             FROM garden_plants
             WHERE user_id = :userId
             ORDER BY bed
             """;
 
     static final String PLANT = """
-            INSERT INTO garden_plants (user_id, bed, flower, seed, planted_day, waterings, last_watered_day)
-            VALUES (:userId, :bed, :flower, :seed, :plantedDay, 0, NULL)
+            INSERT INTO garden_plants (user_id, bed, crop, seed, planted_day, waterings, last_watered_day)
+            VALUES (:userId, :bed, :crop, :seed, :plantedDay, 0, NULL)
             """;
 
     static final String WATER = """
@@ -60,22 +60,22 @@ final class GardenSql {
     static final String SET_VASE = "UPDATE gardens SET vase_flower = :flower WHERE user_id = :userId";
 
     static final String FIND_BASKET = """
-            SELECT flower, count
-            FROM flower_basket
+            SELECT crop, count
+            FROM garden_basket
             WHERE user_id = :userId AND count > 0
             """;
 
     static final String ADD_TO_BASKET = """
-            INSERT INTO flower_basket (user_id, flower, count)
-            VALUES (:userId, :flower, 1)
-            ON CONFLICT (user_id, flower) DO UPDATE SET count = flower_basket.count + 1
+            INSERT INTO garden_basket (user_id, crop, count)
+            VALUES (:userId, :crop, 1)
+            ON CONFLICT (user_id, crop) DO UPDATE SET count = garden_basket.count + 1
             """;
 
-    /** Takes one flower out of the basket if there is one; the update count says whether it was there. */
+    /** Takes one crop out of the basket if there is one; the update count says whether it was there. */
     static final String TAKE_FROM_BASKET = """
-            UPDATE flower_basket
+            UPDATE garden_basket
             SET count = count - 1
-            WHERE user_id = :userId AND flower = :flower AND count > 0
+            WHERE user_id = :userId AND crop = :crop AND count > 0
             """;
 
     private GardenSql() {

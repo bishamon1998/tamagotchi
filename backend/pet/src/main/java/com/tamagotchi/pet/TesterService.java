@@ -67,14 +67,14 @@ class TesterService {
         repository.bloomAll(requireTester(user), LocalDate.ofInstant(now, PetRules.DAY_ZONE), now);
     }
 
-    /** One of every flower in the basket, all discovered, to check the market, the vase and the book at once. */
+    /** One of every crop in the basket and every flower discovered, to check the market, the vase and the book. */
     @Transactional
     void everyFlower(TelegramUser user) {
         long userId = requireTester(user);
         Instant now = clock.instant();
         garden.lockSeeds(userId);
+        Crop.all().forEach(crop -> garden.addToBasket(userId, crop));
         for (Flower flower : Flower.values()) {
-            garden.addToBasket(userId, flower);
             garden.discover(userId, flower, now);
         }
     }

@@ -46,17 +46,17 @@ final class TesterSql {
             SET common_seeds = gardens.common_seeds + :common, rare_seeds = gardens.rare_seeds + :rare
             """;
 
-    /** Makes every plant in the tester's beds bloom now, as if watered on enough days, the last of them today. */
+    /** Makes every plant in the tester's beds bloom or ripen now, as if watered on enough days, the last today. */
     static final String BLOOM_ALL = """
             UPDATE garden_plants
             SET waterings = :waterings, last_watered_day = :today
             WHERE user_id = :userId
             """;
 
-    /** Records every flower now blooming in the tester's beds as discovered. */
+    /** Records every flower now blooming in the tester's beds as discovered; vegetables are not in the book. */
     static final String DISCOVER_BLOOMING = """
             INSERT INTO discovered_flowers (user_id, flower, discovered_at)
-            SELECT user_id, flower, :now FROM garden_plants WHERE user_id = :userId
+            SELECT user_id, crop, :now FROM garden_plants WHERE user_id = :userId AND crop IN (:flowers)
             ON CONFLICT (user_id, flower) DO NOTHING
             """;
 
@@ -67,7 +67,7 @@ final class TesterSql {
     static final String DELETE_GARDEN = "DELETE FROM gardens WHERE user_id = :userId";
     static final String DELETE_PLANTS = "DELETE FROM garden_plants WHERE user_id = :userId";
     static final String DELETE_DISCOVERED = "DELETE FROM discovered_flowers WHERE user_id = :userId";
-    static final String DELETE_BASKET = "DELETE FROM flower_basket WHERE user_id = :userId";
+    static final String DELETE_BASKET = "DELETE FROM garden_basket WHERE user_id = :userId";
 
     private TesterSql() {
     }

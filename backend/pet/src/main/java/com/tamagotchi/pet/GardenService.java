@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * The garden: seeds (one free a day, more for coins), planting, daily watering, picking bloomed flowers into the
+ * The garden: flower seed packets (one free a day, more for coins) and vegetables bought by name, planting, daily watering, picking bloomed flowers into the
  * basket, and selling them at the market or putting one in the vase at home. Plants that stayed dry too long die and
  * free their bed. Three beds come free and more are bought with coins. Every change locks the wallet first and the garden second, always
  * in that order, so two requests cannot deadlock. Refusals are 409 Conflict, including a bed not bought yet; a bed
@@ -77,19 +77,28 @@ class GardenService {
         Instant now = clock.instant();
         wallets.lock(userId);
         SeedStore seeds = garden.lockSeeds(userId);
-        requireBed(userId, bed);
+        requireEmptyBed(userId, bed, gameDay(now));
         if (seeds.count(kind) == 0) {
             throw conflict("No seeds of this kind");
-        }
-        if (livingPlant(userId, bed, gameDay(now)).isPresent()) {
-            throw conflict("The bed is taken");
         }
         garden.saveSeeds(userId, seeds.plus(kind, -1));
         garden.plant(userId, new Plant(bed, kind.grow(random), kind, gameDay(now), 0, null));
         return view(userId, now);
     }
 
-    /** Waters a growing plant once a game day; the watering that completes its growth makes it bloom. */
+    /** Buys the vegetable's seed and plants it in an empty bed; the user sees what grows from the start. */
+    @Transactional
+    GardenView plant(long userId, int bed, Vegetable vegetable) {
+        Instant now = clock.instant();
+        wallets.lock(userId);
+        garden.lockSeeds(userId);
+        requireEmptyBed(userId, bed, gameDay(now));
+        wallets.spend(userId, vegetable.seedPrice(), CoinReason.SEEDS, vegetable.id(), now);
+        garden.plant(userId, new Plant(bed, vegetable, null, gameDay(now), 0, null));
+        return view(userId, now);
+    }
+
+    /** Waters a growing plant once a game day; the watering that completes its growth makes it bloom or ripen. */
     @Transactional
     GardenView water(long userId, int bed) {
         Instant now = clock.instant();
@@ -106,13 +115,13 @@ class GardenService {
         }
         Plant watered = plant.wateredToday(today);
         garden.water(userId, watered);
-        if (watered.bloomed()) {
-            garden.discover(userId, watered.flower(), now);
+        if (watered.bloomed() && watered.crop() instanceof Flower flower) {
+            garden.discover(userId, flower, now);
         }
         return view(userId, now);
     }
 
-    /** Picks a bloomed flower into the basket and frees the bed. */
+    /** Picks a bloomed flower or ripe vegetable into the basket and frees the bed. */
     @Transactional
     GardenView pick(long userId, int bed) {
         Instant now = clock.instant();
@@ -122,21 +131,21 @@ class GardenService {
         Plant plant = livingPlant(userId, bed, gameDay(now))
                 .filter(Plant::bloomed)
                 .orElseThrow(() -> conflict("Nothing to pick in this bed"));
-        garden.addToBasket(userId, plant.flower());
+        garden.addToBasket(userId, plant.crop());
         garden.clearBed(userId, bed);
         return view(userId, now);
     }
 
-    /** Sells one flower from the basket at the market for coins by its rarity. */
+    /** Sells one flower or vegetable from the basket at the market, at that crop's price. */
     @Transactional
-    GardenView sell(long userId, Flower flower) {
+    GardenView sell(long userId, Crop crop) {
         Instant now = clock.instant();
         wallets.lock(userId);
         garden.lockSeeds(userId);
-        if (!garden.takeFromBasket(userId, flower)) {
-            throw conflict("No such flower in the basket");
+        if (!garden.takeFromBasket(userId, crop)) {
+            throw conflict("No such crop in the basket");
         }
-        wallets.grant(userId, flower.rarity().price(), CoinReason.FLOWERS, now);
+        wallets.grant(userId, crop.price(), CoinReason.FLOWERS, now);
         return view(userId, now);
     }
 
@@ -172,6 +181,14 @@ class GardenService {
         }
         return new GardenView(wallets.coins(userId), garden.beds(userId), seeds, freeSeed, living, garden.basket(userId),
                 garden.vase(userId).orElse(null), garden.discovered(userId), today);
+    }
+
+    /** Call with the garden locked. */
+    private void requireEmptyBed(long userId, int bed, LocalDate today) {
+        requireBed(userId, bed);
+        if (livingPlant(userId, bed, today).isPresent()) {
+            throw conflict("The bed is taken");
+        }
     }
 
     private Optional<Plant> livingPlant(long userId, int bed, LocalDate today) {

@@ -18,17 +18,18 @@ import com.tamagotchi.miniapp.TelegramUser;
 
 /**
  * The signed-in user's garden. Every call answers with the whole garden, so the Mini App redraws the beds, seeds and
- * balance from one response. A plant's flower is sent only once it has bloomed: until then nobody knows what grows.
+ * balance from one response. A flower is named only once it has bloomed: until then nobody knows what grows; a
+ * vegetable is planted by name, so it is named from the start.
  */
 @RestController
 class GardenController {
 
     /**
-     * {@code basket} maps each picked flower to how many are in it; {@code vase} is the flower in the vase at home or
-     * null; {@code flowerPrices} is what the market pays by rarity. {@code beds} lists only the beds the user has;
+     * {@code crops} is the catalogue of everything that grows; {@code basket} maps each picked crop to how many are in
+     * it; {@code vase} is the flower in the vase at home or null. {@code beds} lists only the beds the user has;
      * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought).
      */
-    record Garden(int coins, Seeds seeds, boolean freeSeed, Prices prices, Map<String, Integer> flowerPrices,
+    record Garden(int coins, Seeds seeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
                   List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket, String vase, List<String> discovered) {
 
         static Garden of(GardenView view) {
@@ -40,13 +41,9 @@ class GardenController {
                             .orElse(null)))
                     .toList();
             Map<String, Integer> basket = new LinkedHashMap<>();
-            view.basket().forEach((flower, count) -> basket.put(flower.id(), count));
-            Map<String, Integer> flowerPrices = new LinkedHashMap<>();
-            for (FlowerRarity rarity : FlowerRarity.values()) {
-                flowerPrices.put(rarity.name().toLowerCase(Locale.ROOT), rarity.price());
-            }
+            view.basket().forEach((crop, count) -> basket.put(crop.id(), count));
             return new Garden(view.coins(), new Seeds(view.seeds().common(), view.seeds().rare()), view.freeSeedGiven(),
-                    new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), flowerPrices, beds,
+                    new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), Crop.all().map(CropInfo::of).toList(), beds,
                     GardenService.nextBedPrice(view.beds()).stream().boxed().findFirst().orElse(null),
                     GardenRules.MAX_BEDS, basket,
                     view.vase() == null ? null : view.vase().id(),
@@ -60,16 +57,37 @@ class GardenController {
     record Prices(int common, int rare) {
     }
 
+    /**
+     * One crop in the catalogue: {@code kind} is flower or vegetable; {@code price} is what the market pays;
+     * {@code seedPrice} is what planting a vegetable costs (null for flowers, which come from seed packets);
+     * {@code rarity} is common, uncommon or rare for flowers (null for vegetables).
+     */
+    record CropInfo(String id, String kind, int growDays, int price, Integer seedPrice, String rarity) {
+
+        static CropInfo of(Crop crop) {
+            return switch (crop) {
+                case Flower flower -> new CropInfo(flower.id(), "flower", flower.growDays(), flower.price(), null,
+                        flower.rarity().name().toLowerCase(Locale.ROOT));
+                case Vegetable vegetable -> new CropInfo(vegetable.id(), "vegetable", vegetable.growDays(),
+                        vegetable.price(), vegetable.seedPrice(), null);
+            };
+        }
+    }
+
     /** {@code plant} is null for an empty bed. */
     record Bed(int bed, Growing plant) {
     }
 
-    /** {@code stage} is seed, sprout, bud or bloom; {@code flower} is null until it blooms. */
-    record Growing(String stage, boolean wilting, boolean wateredToday, String flower) {
+    /**
+     * {@code stage} is seed, sprout, bud or bloom (ripe, for a vegetable); {@code crop} is null for a flower until it
+     * blooms; {@code waterings} is how many days it has been watered.
+     */
+    record Growing(String stage, boolean wilting, boolean wateredToday, String crop, int waterings) {
 
         static Growing of(Plant plant, GardenView view) {
+            boolean known = plant.bloomed() || plant.crop() instanceof Vegetable;
             return new Growing(plant.stage().name().toLowerCase(Locale.ROOT), plant.wilting(view.today()),
-                    plant.wateredOn(view.today()), plant.bloomed() ? plant.flower().id() : null);
+                    plant.wateredOn(view.today()), known ? plant.crop().id() : null, plant.waterings());
         }
     }
 
@@ -95,9 +113,16 @@ class GardenController {
         return Garden.of(garden.buyBed(user.id()));
     }
 
+    /** {@code kind} is a seed packet (common or rare) from the user's seeds, or a vegetable bought for this bed. */
     @PostMapping("/api/v1/garden/beds/{bed}/plant/{kind}")
     Garden plant(TelegramUser user, @PathVariable int bed, @PathVariable String kind) {
-        return Garden.of(garden.plant(user.id(), bed, seedKind(kind)));
+        var seed = SeedKind.byId(kind);
+        if (seed.isPresent()) {
+            return Garden.of(garden.plant(user.id(), bed, seed.get()));
+        }
+        Vegetable vegetable = Vegetable.byId(kind)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown seed: " + kind));
+        return Garden.of(garden.plant(user.id(), bed, vegetable));
     }
 
     @PostMapping("/api/v1/garden/beds/{bed}/water")
@@ -110,13 +135,14 @@ class GardenController {
         return Garden.of(garden.pick(user.id(), bed));
     }
 
-    /** Sells one picked flower at the market. */
-    @PostMapping("/api/v1/garden/basket/{flower}/sale")
-    Garden sell(TelegramUser user, @PathVariable String flower) {
-        return Garden.of(garden.sell(user.id(), flower(flower)));
+    /** Sells one picked flower or vegetable at the market. */
+    @PostMapping("/api/v1/garden/basket/{crop}/sale")
+    Garden sell(TelegramUser user, @PathVariable String crop) {
+        return Garden.of(garden.sell(user.id(), Crop.byId(crop)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown crop: " + crop))));
     }
 
-    /** Puts one picked flower in the vase at home. */
+    /** Puts one picked flower in the vase at home; vegetables do not go in a vase. */
     @PutMapping("/api/v1/garden/vase/{flower}")
     Garden putInVase(TelegramUser user, @PathVariable String flower) {
         return Garden.of(garden.putInVase(user.id(), flower(flower)));
