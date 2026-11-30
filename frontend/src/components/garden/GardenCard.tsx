@@ -5,6 +5,7 @@ import { FLOWERS, isFlower, type Bed, type FlowerId } from "../../garden/garden"
 import { useGarden } from "../../garden/useGarden";
 import { bedStatus } from "../../garden/bedStatus";
 import { moodOf, type PetState } from "../../pet/petNeeds";
+import type { PetDemo } from "../../pet/petDemo";
 import { CoinBalance } from "../coins/CoinBalance";
 import { PixelStage } from "../PixelStage";
 import { GardenScene } from "./GardenScene";
@@ -19,14 +20,15 @@ import { flowerEntries, flowerReveal } from "../../garden/flowerBook";
 /** The two plots the user grows things on: the garden outside, and the greenhouse with beds of its own. */
 export type Plot = "garden" | "greenhouse";
 
-type Props = { plot: Plot; initData: string; pet: PetState; text: Messages };
+/** `demo` is a tester asking to see an animation on the corgi here (see TesterPanel). */
+type Props = { plot: Plot; initData: string; pet: PetState; text: Messages; demo?: PetDemo | null };
 
 /**
  * The garden or the greenhouse, where the corgi comes along: beds to plant, water every day (rain waters the garden
  * outside) and pick (a picked flower is shown up close and goes in the basket for the market), trellises and compost,
  * and the book of flowers grown so far. Seeds and supplies are bought at the market; the greenhouse is bought here.
  */
-export function GardenCard({ plot, initData, pet, text }: Props) {
+export function GardenCard({ plot, initData, pet, text, demo = null }: Props) {
   const { garden, pending, failed, plant, water, pick, buyBed, buyGreenhouse, putTrellis, compost } = useGarden(initData);
   const [selected, setSelected] = useState<number | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
@@ -45,7 +47,7 @@ export function GardenCard({ plot, initData, pet, text }: Props) {
   }
 
   const night = moodOf(pet) === "asleep";
-  const corgi = <PlacePet initData={initData} pet={pet} text={text} />;
+  const corgi = <PlacePet place={plot} initData={initData} pet={pet} text={text} wet={outside && garden.raining} demo={demo} />;
   const beds = outside ? garden.beds : garden.greenhouseBeds;
   const bed = beds.find((item) => item.bed === selected) ?? null;
   // The greenhouse's beds are numbered after the garden's, but each plot counts its own from 1.

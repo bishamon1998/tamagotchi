@@ -6,13 +6,15 @@ import { mushroomImage } from "../../forest/forestArt";
 import { mushroomEntries, mushroomReveal } from "../../forest/mushroomBook";
 import { useForest } from "../../forest/useForest";
 import { moodOf, type PetState } from "../../pet/petNeeds";
+import type { PetDemo } from "../../pet/petDemo";
 import { PixelStage } from "../PixelStage";
 import { PlacePet } from "../places/PlacePet";
 import { CollectionBookDialog } from "../collection/CollectionBookDialog";
 import { RevealDialog } from "../collection/RevealDialog";
 import { ForestScene } from "./ForestScene";
 
-type Props = { initData: string; pet: PetState; text: Messages };
+/** `demo` is a tester asking to see an animation on the corgi here (see TesterPanel). */
+type Props = { initData: string; pet: PetState; text: Messages; demo?: PetDemo | null };
 
 /** The book button's picture: the rarest find. */
 const BOOK_ICON: MushroomId = "porcini";
@@ -21,7 +23,7 @@ const BOOK_ICON: MushroomId = "porcini";
  * The forest, where the corgi comes along: every day a few mushrooms come up on the clearing. A picked one goes in the
  * basket for the market (a poisonous one only in the book); one found for the first time is shown up close.
  */
-export function ForestCard({ initData, pet, text }: Props) {
+export function ForestCard({ initData, pet, text, demo = null }: Props) {
   const { forest, pending, failed, pick } = useForest(initData);
   const [found, setFound] = useState<MushroomId | null>(null);
   const [revealed, setRevealed] = useState<MushroomId | null>(null);
@@ -64,7 +66,7 @@ export function ForestCard({ initData, pet, text }: Props) {
           onPick={pickStanding}
           night={moodOf(pet) === "asleep"}
           raining={forest.raining}
-          pet={<PlacePet initData={initData} pet={pet} text={text} />}
+          pet={<PlacePet place="forest" initData={initData} pet={pet} text={text} demo={demo} />}
         />
       </PixelStage>
       <h2 className="forest-card__title" id="forest-title">{words.title}</h2>

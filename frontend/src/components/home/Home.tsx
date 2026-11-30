@@ -52,11 +52,11 @@ export function Home({ name, tester, initData, pet, text, onReload }: Props) {
       <h1 className="home__greeting">{text.greeting(name)}</h1>
       <PlaceTabs current={place} text={text.places} onGo={go} />
       {place === "home" && <PetCard initData={initData} home={pet} text={text} demo={demo} />}
-      {place === "garden" && <GardenCard key={placeVersion} plot="garden" initData={initData} pet={pet.pet} text={text} />}
+      {place === "garden" && <GardenCard key={placeVersion} plot="garden" initData={initData} pet={pet.pet} text={text} demo={demo} />}
       {place === "greenhouse" && (
-        <GardenCard key={placeVersion} plot="greenhouse" initData={initData} pet={pet.pet} text={text} />
+        <GardenCard key={placeVersion} plot="greenhouse" initData={initData} pet={pet.pet} text={text} demo={demo} />
       )}
-      {place === "forest" && <ForestCard key={placeVersion} initData={initData} pet={pet.pet} text={text} />}
+      {place === "forest" && <ForestCard key={placeVersion} initData={initData} pet={pet.pet} text={text} demo={demo} />}
       {place === "market" && <MarketCard key={placeVersion} initData={initData} text={text} />}
       {tester && (
         <TesterPanel

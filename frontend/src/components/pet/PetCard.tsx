@@ -55,7 +55,7 @@ export function PetCard({ initData, home, text, demo = null }: Props) {
   useEffect(() => {
     if (!demo) return;
     if (demo.kind === "reaction") react(demo.reaction);
-    else setDemoMood(demo.mood);
+    else if (demo.kind === "mood") setDemoMood(demo.mood);
   }, [demo]);
   const { dailyBonus, streak, treatPrice } = home.wallet;
 

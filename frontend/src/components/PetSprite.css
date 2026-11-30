@@ -143,36 +143,45 @@
   margin-bottom: calc(-16px * var(--pet-scale));
 }
 
-/* Food: it bends down to the bowl, eats, and sits up content. */
+/* Between the last frame and the reaction being taken off, the tall box would show the resting picture stretched; it
+   shows the last frame instead. */
 .pet-sprite--react-feed {
-  animation: pet-sprite-feed 2.4s step-end;
+  background-image: url("../assets/pet/corgi-feed-07.png");
+}
+
+.pet-sprite--react-treat {
+  background-image: url("../assets/pet/corgi-treat-07.png");
+}
+
+/* Food: it sees the full bowl, bends down and eats, sits up chewing, then smiles in its resting pose so the food ends
+   without a jump. */
+.pet-sprite--react-feed {
+  animation: pet-sprite-feed 2.1s step-end;
 }
 
 @keyframes pet-sprite-feed {
   0% { background-image: url("../assets/pet/corgi-feed-01.png"); }
-  12.5% { background-image: url("../assets/pet/corgi-feed-02.png"); }
-  25% { background-image: url("../assets/pet/corgi-feed-03.png"); }
-  37.5% { background-image: url("../assets/pet/corgi-feed-04.png"); }
-  50% { background-image: url("../assets/pet/corgi-feed-05.png"); }
-  62.5% { background-image: url("../assets/pet/corgi-feed-06.png"); }
-  75% { background-image: url("../assets/pet/corgi-feed-07.png"); }
-  87.5% { background-image: url("../assets/pet/corgi-feed-08.png"); }
+  14.29% { background-image: url("../assets/pet/corgi-feed-02.png"); }
+  23.81% { background-image: url("../assets/pet/corgi-feed-03.png"); }
+  35.71% { background-image: url("../assets/pet/corgi-feed-04.png"); }
+  47.62% { background-image: url("../assets/pet/corgi-feed-05.png"); }
+  59.52% { background-image: url("../assets/pet/corgi-feed-06.png"); }
+  71.43% { background-image: url("../assets/pet/corgi-feed-07.png"); }
 }
 
-/* Treat: it bends down to the biscuit, picks it up and crunches it. */
+/* Treat: it sees the bone, bends down, picks it up and crunches it, then smiles in its resting pose. */
 .pet-sprite--react-treat {
-  animation: pet-sprite-treat 2.4s step-end;
+  animation: pet-sprite-treat 2.1s step-end;
 }
 
 @keyframes pet-sprite-treat {
   0% { background-image: url("../assets/pet/corgi-treat-01.png"); }
-  12.5% { background-image: url("../assets/pet/corgi-treat-02.png"); }
-  25% { background-image: url("../assets/pet/corgi-treat-03.png"); }
-  37.5% { background-image: url("../assets/pet/corgi-treat-04.png"); }
-  50% { background-image: url("../assets/pet/corgi-treat-05.png"); }
-  62.5% { background-image: url("../assets/pet/corgi-treat-06.png"); }
-  75% { background-image: url("../assets/pet/corgi-treat-07.png"); }
-  87.5% { background-image: url("../assets/pet/corgi-treat-08.png"); }
+  14.29% { background-image: url("../assets/pet/corgi-treat-02.png"); }
+  23.81% { background-image: url("../assets/pet/corgi-treat-03.png"); }
+  35.71% { background-image: url("../assets/pet/corgi-treat-04.png"); }
+  47.62% { background-image: url("../assets/pet/corgi-treat-05.png"); }
+  59.52% { background-image: url("../assets/pet/corgi-treat-06.png"); }
+  71.43% { background-image: url("../assets/pet/corgi-treat-07.png"); }
 }
 
 /* Hops of 6 sprite pixels, so the pet stays on the pixel grid at its peak. It slows down going up and speeds up
@@ -253,11 +262,124 @@
   0%, 100% { background-image: url("../assets/pet/corgi-grumpy.png"); }
 }
 
+/* Out in a place the corgi gets up on its own: these frames show it side-on, 88 px wide, facing right unless
+   turned. Mirroring is a plain flip, not an animated transform, so the pixel art stays sharp. */
+.pet-sprite--side {
+  width: calc(88px * var(--pet-scale));
+  background-image: url("../assets/pet/corgi-side.png");
+}
+
+.pet-sprite--facing-left {
+  transform: scaleX(-1);
+}
+
+/* A slow walk on the spot; the scene slides it along. A planted paw moves back about 2.5 room pixels a frame, so at the
+   walking speed of 10 room pixels a second a frame lasts a quarter second and the paws do not slide. */
+.pet-sprite--walk {
+  animation: pet-sprite-walk 2s step-end infinite;
+}
+
+@keyframes pet-sprite-walk {
+  0% { background-image: url("../assets/pet/corgi-walk-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-walk-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-walk-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-walk-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-walk-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-walk-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-walk-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-walk-08.png"); }
+}
+
+/* It puts its nose to the ground and sniffs. */
+.pet-sprite--sniff {
+  animation: pet-sprite-sniff 2.4s step-end;
+}
+
+@keyframes pet-sprite-sniff {
+  0% { background-image: url("../assets/pet/corgi-sniff-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-sniff-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-sniff-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-sniff-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-sniff-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-sniff-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-sniff-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-sniff-08.png"); }
+}
+
+/* It noses along the ground, looking for something. */
+.pet-sprite--forage {
+  animation: pet-sprite-forage 2.4s step-end;
+}
+
+@keyframes pet-sprite-forage {
+  0% { background-image: url("../assets/pet/corgi-forage-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-forage-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-forage-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-forage-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-forage-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-forage-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-forage-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-forage-08.png"); }
+}
+
+/* A long stretch, front paws out and tail up. */
+.pet-sprite--stretch {
+  animation: pet-sprite-stretch 2.4s step-end;
+}
+
+@keyframes pet-sprite-stretch {
+  0% { background-image: url("../assets/pet/corgi-stretch-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-stretch-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-stretch-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-stretch-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-stretch-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-stretch-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-stretch-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-stretch-08.png"); }
+}
+
+/* After the rain a drop falls on its nose: it blinks, and the drop rolls off. */
+.pet-sprite--raindrop {
+  animation: pet-sprite-raindrop 2s step-end;
+}
+
+@keyframes pet-sprite-raindrop {
+  0% { background-image: url("../assets/pet/corgi-raindrop-01.png"); }
+  12.5% { background-image: url("../assets/pet/corgi-raindrop-02.png"); }
+  25% { background-image: url("../assets/pet/corgi-raindrop-03.png"); }
+  37.5% { background-image: url("../assets/pet/corgi-raindrop-04.png"); }
+  50% { background-image: url("../assets/pet/corgi-raindrop-05.png"); }
+  62.5% { background-image: url("../assets/pet/corgi-raindrop-06.png"); }
+  75% { background-image: url("../assets/pet/corgi-raindrop-07.png"); }
+  87.5% { background-image: url("../assets/pet/corgi-raindrop-08.png"); }
+}
+
+/* Sitting, a butterfly flies in, lands on its nose and it looks at it cross-eyed. */
+.pet-sprite--butterfly {
+  animation: pet-sprite-butterfly 3.8s step-end;
+}
+
+@keyframes pet-sprite-butterfly {
+  0% { background-image: url("../assets/pet/corgi-butterfly-01.png"); }
+  5.26% { background-image: url("../assets/pet/corgi-butterfly-02.png"); }
+  10.53% { background-image: url("../assets/pet/corgi-butterfly-03.png"); }
+  15.79% { background-image: url("../assets/pet/corgi-butterfly-04.png"); }
+  26.32% { background-image: url("../assets/pet/corgi-butterfly-05.png"); }
+  36.84% { background-image: url("../assets/pet/corgi-butterfly-06.png"); }
+  47.37% { background-image: url("../assets/pet/corgi-butterfly-07.png"); }
+  57.89% { background-image: url("../assets/pet/corgi-butterfly-08.png"); }
+  68.42% { background-image: url("../assets/pet/corgi-butterfly-09.png"); }
+  78.95% { background-image: url("../assets/pet/corgi-butterfly-10.png"); }
+  89.47% { background-image: url("../assets/pet/corgi-butterfly-11.png"); }
+}
+
 /* Without motion the loops stop and reactions end at once: they still need their animationend to finish. */
 @media (prefers-reduced-motion: reduce) {
   .pet-sprite--content,
   .pet-sprite--asleep,
   .pet-sprite--happy,
+  .pet-sprite--hungry,
+  .pet-sprite--bored,
   .pet-sprite--tired {
     animation: none;
   }
