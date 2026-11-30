@@ -1,8 +1,19 @@
-/* On the ground right of the beds or mushrooms (room pixels 106 to 160), paws near the bottom of the scene. */
+/* The corgi's middle is at room pixel --pet-x, paws near the bottom of the scene. It walks by sliding `left` at a steady
+   pace for --walk-ms; standing, the change is instant. */
 .place-pet {
   position: absolute;
-  left: calc(106px * var(--pixel-scale));
+  left: calc(var(--pet-x) * 1px * var(--pixel-scale));
   bottom: calc(6px * var(--pixel-scale));
+  transition: left var(--walk-ms) linear;
+}
+
+/* Half the sprite's width back, so --pet-x is its middle: 76 px sitting, 88 px side-on. */
+.place-pet .pet-sprite {
+  margin-left: calc(-38px * var(--pet-scale));
+}
+
+.place-pet .pet-sprite--side {
+  margin-left: calc(-44px * var(--pet-scale));
 }
 
 .place-pet__hearts {
