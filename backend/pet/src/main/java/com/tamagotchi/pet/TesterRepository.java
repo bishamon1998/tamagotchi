@@ -37,7 +37,7 @@ class TesterRepository {
         run(List.of(TesterSql.DELETE_PET, TesterSql.DELETE_WALLET, TesterSql.DELETE_LEDGER, TesterSql.DELETE_DECOR,
                 TesterSql.DELETE_GARDEN, TesterSql.DELETE_PLANTS, TesterSql.DELETE_DISCOVERED, TesterSql.DELETE_BASKET,
                 TesterSql.DELETE_VEGETABLE_SEEDS, TesterSql.DELETE_TRELLISES,
-                TesterSql.DELETE_FOREST, TesterSql.DELETE_MUSHROOMS, TesterSql.DELETE_DISCOVERED_MUSHROOMS),
+                TesterSql.DELETE_FOREST, TesterSql.DELETE_FINDS, TesterSql.DELETE_DISCOVERED_FINDS),
                 userId);
     }
 

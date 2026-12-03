@@ -5,7 +5,7 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -13,7 +13,7 @@ import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Stores each user's forest: the mushrooms standing today and the ones they have found. */
+/** Stores each user's forest: the finds standing today and the ones they have found. */
 @Repository
 class ForestRepository {
 
@@ -23,7 +23,7 @@ class ForestRepository {
         this.jdbc = jdbc;
     }
 
-    /** The game day the mushrooms last came up (null before the first visit), locked until the transaction ends. */
+    /** The game day the finds last came up (null before the first visit), locked until the transaction ends. */
     LocalDate lockGrownDay(long userId) {
         jdbc.sql(ForestSql.CREATE_IF_MISSING).param("userId", userId).update();
         // Wrapped, because the single row may hold no day yet and a bare null is not a result.
@@ -34,24 +34,24 @@ class ForestRepository {
                 .orElse(null);
     }
 
-    /** Replaces whatever stands in the forest with the day's new mushrooms. */
-    void regrow(long userId, LocalDate day, List<MushroomSpot> mushrooms) {
+    /** Replaces whatever stands in the forest with the day's new finds. */
+    void regrow(long userId, LocalDate day, List<FindSpot> finds) {
         jdbc.sql(ForestSql.CLEAR).param("userId", userId).update();
-        for (MushroomSpot standing : mushrooms) {
+        for (FindSpot standing : finds) {
             jdbc.sql(ForestSql.GROW)
                     .param("userId", userId)
                     .param("spot", standing.spot())
-                    .param("mushroom", standing.mushroom().id())
+                    .param("find", standing.find().id())
                     .update();
         }
         jdbc.sql(ForestSql.SET_GROWN_DAY).param("userId", userId).param("day", Date.valueOf(day), Types.DATE).update();
     }
 
-    List<MushroomSpot> standing(long userId) {
+    List<FindSpot> standing(long userId) {
         return jdbc.sql(ForestSql.FIND_STANDING)
                 .param("userId", userId)
-                .query((row, rowNumber) -> new MushroomSpot(row.getInt("spot"),
-                        Mushroom.byId(row.getString("mushroom")).orElseThrow()))
+                .query((row, rowNumber) -> new FindSpot(row.getInt("spot"),
+                        ForestFind.byId(row.getString("find")).orElseThrow()))
                 .list();
     }
 
@@ -59,20 +59,20 @@ class ForestRepository {
         jdbc.sql(ForestSql.PICK).param("userId", userId).param("spot", spot).update();
     }
 
-    Set<Mushroom> discovered(long userId) {
-        Set<Mushroom> mushrooms = EnumSet.noneOf(Mushroom.class);
+    Set<ForestFind> discovered(long userId) {
+        Set<ForestFind> finds = new LinkedHashSet<>();
         jdbc.sql(ForestSql.FIND_DISCOVERED)
                 .param("userId", userId)
-                .query((row, rowNumber) -> row.getString("mushroom"))
+                .query((row, rowNumber) -> row.getString("find"))
                 .list()
-                .forEach(id -> Mushroom.byId(id).ifPresent(mushrooms::add));
-        return mushrooms;
+                .forEach(id -> ForestFind.byId(id).ifPresent(finds::add));
+        return finds;
     }
 
-    void discover(long userId, Mushroom mushroom, Instant at) {
+    void discover(long userId, ForestFind find, Instant at) {
         jdbc.sql(ForestSql.DISCOVER)
                 .param("userId", userId)
-                .param("mushroom", mushroom.id())
+                .param("find", find.id())
                 .param("discoveredAt", Timestamp.from(at))
                 .update();
     }

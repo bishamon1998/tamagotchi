@@ -1,8 +1,15 @@
-import type { MushroomId } from "./forest";
+import type { FindId } from "./forest";
 
-const mushroomArt = import.meta.glob<string>("../assets/forest/mushrooms/*.png", { eager: true, query: "?url", import: "default" });
+const findArt = import.meta.glob<string>("../assets/forest/{mushrooms,berries,plants}/*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
-/** A mushroom's picture: one 26x36 image per mushroom, named by its id. */
-export function mushroomImage(mushroom: MushroomId): string {
-  return mushroomArt[`../assets/forest/mushrooms/${mushroom}.png`];
+/** Each picture by the find it shows: the file is named by the find's id, whatever its folder. */
+const artById = new Map(Object.entries(findArt).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -".png".length), url]));
+
+/** A find's picture: one 26x36 image per mushroom, berry or plant, named by its id. */
+export function findImage(find: FindId): string {
+  return artById.get(find)!;
 }

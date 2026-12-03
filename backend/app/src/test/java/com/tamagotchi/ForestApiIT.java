@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -23,10 +24,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
- * The forest through the Mini App API, backed by a real PostgreSQL: the day's mushrooms, picking them into the basket
- * and the book (a poisonous one only into the book), selling them at the market and new mushrooms the next day. Which
- * mushrooms stand where is set directly in the database where a test needs particular ones. Each test uses its own
- * user.
+ * The forest through the Mini App API, backed by a real PostgreSQL: the day's mushrooms, berries and plants, picking
+ * them into the basket and the book (a poisonous mushroom or a plant only into the book), selling them at the market and
+ * new finds the next day. Which finds stand where is set directly in the database where a test needs particular ones.
+ * Each test uses its own user.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabase.class)
@@ -35,7 +36,12 @@ class ForestApiIT {
     private static final String BOT_TOKEN = "789:forest-test";
     private static final FakeBotApi telegram = createTelegram();
     /** Mushrooms that grow on trunks and the fallen log; the rest grow on the ground. */
-    private static final Set<String> WOOD_MUSHROOMS = Set.of("turkey_tail", "oyster", "enoki", "lions_mane");
+    private static final Set<String> WOOD_MUSHROOMS = Set.of("turkey_tail", "birch_polypore", "oyster", "velvet_shank",
+            "witches_butter", "enoki", "artist_conk", "green_elf_cup", "beefsteak_fungus", "shiitake", "lions_mane", "chicken_of_the_woods",
+            "maitake");
+    /** The first spot on wood and the first in the undergrowth: the ground spots come before them. */
+    private static final int FIRST_WOOD_SPOT = 4;
+    private static final int FIRST_UNDERGROWTH_SPOT = 7;
 
     @LocalServerPort
     private int port;
@@ -52,25 +58,37 @@ class ForestApiIT {
     }
 
     @Test
-    void theDaysMushroomsStayAllDay() throws IOException {
+    void theDaysFindsStayAllDay() throws IOException {
         JsonNode first = forest(7001);
         JsonNode second = forest(7001);
 
         List<Integer> spots = spots(first);
-        assertThat(spots).hasSizeBetween(1, 3).doesNotHaveDuplicates()
+        assertThat(spots).hasSizeBetween(2, 4).doesNotHaveDuplicates()
                 .allSatisfy(spot -> assertThat(spot).isBetween(0, first.path("spots").asInt() - 1));
-        assertThat(second.path("mushrooms")).isEqualTo(first.path("mushrooms"));
-        assertThat(first.path("catalogue").size()).isEqualTo(10);
+        assertThat(second.path("finds")).isEqualTo(first.path("finds"));
+        assertThat(first.path("catalogue").size()).isEqualTo(73);
     }
 
     @Test
-    void mushroomsGrowWhereTheyDoInARealForest() throws IOException {
-        // Over many days every kind turns up; each must stand on the ground spots (0-3) or on wood (4-6).
+    void findsGrowWhereTheyDoInARealForest() throws IOException {
+        // Over many days every kind turns up; mushrooms stand on the ground (0-3) or on wood (4-6), berries and plants in
+        // the undergrowth (7-9).
         for (int day = 0; day < 40; day++) {
-            for (JsonNode standing : forest(7007).path("mushrooms")) {
-                boolean onWood = standing.path("spot").asInt() >= 4;
-                assertThat(onWood).as(standing.toString())
-                        .isEqualTo(WOOD_MUSHROOMS.contains(standing.path("mushroom").asText()));
+            JsonNode forest = forest(7007);
+            Set<String> undergrowth = new HashSet<>();
+            forest.path("catalogue").forEach(find -> {
+                if (!find.path("kind").asText().equals("mushroom")) {
+                    undergrowth.add(find.path("id").asText());
+                }
+            });
+            for (JsonNode standing : forest.path("finds")) {
+                int spot = standing.path("spot").asInt();
+                String find = standing.path("find").asText();
+                int expectedFirst = undergrowth.contains(find) ? FIRST_UNDERGROWTH_SPOT
+                        : WOOD_MUSHROOMS.contains(find) ? FIRST_WOOD_SPOT : 0;
+                int expectedEnd = undergrowth.contains(find) ? forest.path("spots").asInt()
+                        : WOOD_MUSHROOMS.contains(find) ? FIRST_UNDERGROWTH_SPOT : FIRST_WOOD_SPOT;
+                assertThat(spot).as(standing.toString()).isBetween(expectedFirst, expectedEnd - 1);
             }
             jdbc.sql("UPDATE forests SET grown_day = grown_day - 1 WHERE user_id = :userId").param("userId", 7007).update();
         }
@@ -102,6 +120,20 @@ class ForestApiIT {
     }
 
     @Test
+    void berriesGoInTheBasketAndAPlantOnlyInTheBook() throws IOException {
+        place(7008, "cloudberry");
+        call(7008, HttpMethod.POST, "/api/v1/forest/spots/0/pick");
+        place(7008, "sundew");
+
+        JsonNode picked = call(7008, HttpMethod.POST, "/api/v1/forest/spots/0/pick");
+        JsonNode garden = call(7008, HttpMethod.GET, "/api/v1/garden");
+
+        assertThat(ids(picked.path("discovered"))).containsExactlyInAnyOrder("cloudberry", "sundew");
+        assertThat(garden.path("basket").path("cloudberry").asInt()).isEqualTo(1);
+        assertThat(garden.path("basket").has("sundew")).isFalse();
+    }
+
+    @Test
     void theMarketBuysMushroomsAtTheirPrice() throws IOException {
         place(7004, "chanterelle");
         call(7004, HttpMethod.POST, "/api/v1/forest/spots/0/pick");
@@ -110,7 +142,7 @@ class ForestApiIT {
         JsonNode sold = call(7004, HttpMethod.POST, "/api/v1/garden/basket/chanterelle/sale");
 
         int price = 0;
-        for (JsonNode mushroom : sold.path("mushrooms")) {
+        for (JsonNode mushroom : sold.path("finds")) {
             if (mushroom.path("id").asText().equals("chanterelle")) {
                 price = mushroom.path("price").asInt();
             }
@@ -121,14 +153,14 @@ class ForestApiIT {
     }
 
     @Test
-    void aNewDayBringsNewMushrooms() throws IOException {
+    void aNewDayBringsNewFinds() throws IOException {
         place(7005, "oyster");
         call(7005, HttpMethod.POST, "/api/v1/forest/spots/0/pick");
         assertThat(spots(forest(7005))).isEmpty();
 
         jdbc.sql("UPDATE forests SET grown_day = grown_day - 1 WHERE user_id = :userId").param("userId", 7005).update();
 
-        assertThat(spots(forest(7005))).hasSizeBetween(1, 3);
+        assertThat(spots(forest(7005))).hasSizeBetween(2, 4);
     }
 
     @Test
@@ -136,12 +168,12 @@ class ForestApiIT {
         assertThat(status(7006, HttpMethod.POST, "/api/v1/forest/spots/99/pick")).isEqualTo(404);
     }
 
-    /** Opens the day's forest and leaves only the given mushroom, on spot 0. */
-    private void place(long userId, String mushroom) throws IOException {
+    /** Opens the day's forest and leaves only the given find, on spot 0. */
+    private void place(long userId, String find) throws IOException {
         forest(userId);
-        jdbc.sql("DELETE FROM forest_mushrooms WHERE user_id = :userId").param("userId", userId).update();
-        jdbc.sql("INSERT INTO forest_mushrooms (user_id, spot, mushroom) VALUES (:userId, 0, :mushroom)")
-                .param("userId", userId).param("mushroom", mushroom).update();
+        jdbc.sql("DELETE FROM forest_finds WHERE user_id = :userId").param("userId", userId).update();
+        jdbc.sql("INSERT INTO forest_finds (user_id, spot, find) VALUES (:userId, 0, :find)")
+                .param("userId", userId).param("find", find).update();
     }
 
     private JsonNode forest(long userId) throws IOException {
@@ -150,7 +182,7 @@ class ForestApiIT {
 
     private static List<Integer> spots(JsonNode forest) {
         List<Integer> spots = new ArrayList<>();
-        forest.path("mushrooms").forEach(standing -> spots.add(standing.path("spot").asInt()));
+        forest.path("finds").forEach(standing -> spots.add(standing.path("spot").asInt()));
         return spots;
     }
 

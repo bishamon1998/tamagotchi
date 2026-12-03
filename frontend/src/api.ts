@@ -121,18 +121,18 @@ export function pickFlower(initData: string, bed: number): Promise<Garden> {
   return request(`/api/v1/garden/beds/${bed}/pick`, initData, "POST");
 }
 
-/** Sells one picked flower, vegetable or mushroom at the market. */
+/** Sells one picked flower, vegetable, mushroom or berry at the market. */
 export function sellProduce(initData: string, produce: ProduceId): Promise<Garden> {
   return request(`/api/v1/garden/basket/${produce}/sale`, initData, "POST");
 }
 
-/** Loads the forest; the day's first visit brings up the day's mushrooms. */
+/** Loads the forest; the day's first visit brings up the day's finds. */
 export function fetchForest(initData: string): Promise<Forest> {
   return request("/api/v1/forest", initData);
 }
 
-/** Picks the mushroom on the spot into the basket, or only into the book when it is poisonous. */
-export function pickMushroom(initData: string, spot: number): Promise<Forest> {
+/** Picks the find on the spot into the basket, or only into the book when the market does not buy it. */
+export function pickFind(initData: string, spot: number): Promise<Forest> {
   return request(`/api/v1/forest/spots/${spot}/pick`, initData, "POST");
 }
 

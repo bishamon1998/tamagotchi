@@ -95,13 +95,13 @@ class TesterApiIT {
                 flowers++;
             }
         }
-        int edibleMushrooms = 0;
-        for (JsonNode mushroom : garden.path("mushrooms")) {
-            if (!mushroom.path("poisonous").asBoolean()) {
-                edibleMushrooms++;
+        int sellableFinds = 0;
+        for (JsonNode find : garden.path("finds")) {
+            if (find.path("price").asInt() > 0) {
+                sellableFinds++;
             }
         }
-        assertThat(garden.path("basket").size()).isEqualTo(garden.path("crops").size() + edibleMushrooms);
+        assertThat(garden.path("basket").size()).isEqualTo(garden.path("crops").size() + sellableFinds);
         assertThat(garden.path("discovered")).hasSize(flowers);
     }
 

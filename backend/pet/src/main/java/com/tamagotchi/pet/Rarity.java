@@ -3,7 +3,7 @@ package com.tamagotchi.pet;
 import java.util.random.RandomGenerator;
 
 /**
- * How rare a flower or a mushroom is: seed packets and the forest pick a rarity first by their odds, then one of that
+ * How rare a flower or a forest find is: seed packets and the forest pick a rarity first by their odds, then one of that
  * rarity.
  */
 enum Rarity {

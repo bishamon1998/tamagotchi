@@ -222,7 +222,7 @@ class GardenService {
         return view(userId, now);
     }
 
-    /** Sells one flower, vegetable or mushroom from the basket at the market, at its price. */
+    /** Sells one flower, vegetable, mushroom or berry from the basket at the market, at its price. */
     @Transactional
     GardenView sell(long userId, Produce produce) {
         Instant now = clock.instant();
