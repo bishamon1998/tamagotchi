@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { fetchForest, pickMushroom } from "../api";
+import { fetchForest, pickFind } from "../api";
 import type { Forest } from "./forest";
 
-/** The forest and picking its mushrooms. One pick at a time; each answer is the whole new forest. */
+/** The forest and picking its finds. One pick at a time; each answer is the whole new forest. */
 export function useForest(initData: string) {
   const [forest, setForest] = useState<Forest | null>(null);
   const [pending, setPending] = useState(false);
@@ -15,16 +15,16 @@ export function useForest(initData: string) {
     });
   }, [initData]);
 
-  /** Picks the mushroom on the spot; resolves to whether it worked. */
+  /** Picks the find on the spot; resolves to whether it worked. */
   async function pick(spot: number): Promise<boolean> {
     if (pending) return false;
     setPending(true);
     setFailed(false);
     try {
-      setForest(await pickMushroom(initData, spot));
+      setForest(await pickFind(initData, spot));
       return true;
     } catch (error) {
-      console.error("Could not pick the mushroom", error);
+      console.error("Could not pick the find", error);
       setFailed(true);
       return false;
     } finally {

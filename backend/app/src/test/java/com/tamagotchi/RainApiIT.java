@@ -21,7 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Rain through the Mini App API, backed by a real PostgreSQL, with rain every day: it waters the beds outside but not
- * the greenhouse, and brings more mushrooms to the forest. Each test uses its own user.
+ * the greenhouse, and brings more finds to the forest. Each test uses its own user.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabase.class)
@@ -59,11 +59,11 @@ class RainApiIT {
     }
 
     @Test
-    void rainBringsOneMoreMushroom() throws IOException {
+    void rainBringsOneMoreFind() throws IOException {
         JsonNode forest = call(8102, HttpMethod.GET, "/api/v1/forest");
 
         assertThat(forest.path("raining").asBoolean()).isTrue();
-        assertThat(forest.path("mushrooms").size()).isBetween(2, 4);
+        assertThat(forest.path("finds").size()).isBetween(3, 5);
     }
 
     /** Sets the balance directly, after the daily bonus was paid, so it does not add up. */

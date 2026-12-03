@@ -14,7 +14,7 @@ enum CoinReason {
     GREENHOUSE,
     /** A trellis or a bag of compost from the market. */
     SUPPLIES,
-    /** A flower, vegetable or mushroom sold at the market. */
+    /** A flower, vegetable, mushroom or berry sold at the market. */
     FLOWERS,
     /** Coins a tester added to their own wallet with the tester tools. */
     TESTER

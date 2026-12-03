@@ -32,12 +32,12 @@ class GardenController {
      * everything that grows; {@code basket} maps each picked crop to how many are in
      * it; {@code vase} is the flower in the vase at home or null. {@code beds} lists only the beds the user has;
      * {@code bedPrice} is what the next one costs (null when all {@code maxBeds} are bought). {@code marketOpen} is
-     * false while the pet sleeps: the market trades only by day. {@code mushrooms} is the forest's catalogue, so the
-     * market can price the mushrooms in the basket.
+     * false while the pet sleeps: the market trades only by day. {@code finds} is the forest's catalogue, so the
+     * market can price the mushrooms and berries in the basket.
      */
     record Garden(int coins, boolean marketOpen, boolean raining, Seeds seeds, Map<String, Integer> vegetableSeeds,
                   Supplies supplies, Integer greenhousePrice, List<Bed> greenhouseBeds, boolean freeSeed, Prices prices, List<CropInfo> crops,
-                  List<MushroomInfo> mushrooms, List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket,
+                  List<FindInfo> finds, List<Bed> beds, Integer bedPrice, int maxBeds, Map<String, Integer> basket,
                   String vase, List<String> discovered) {
 
         static Garden of(GardenView view) {
@@ -55,7 +55,7 @@ class GardenController {
                     greenhouseBeds,
                     view.freeSeedGiven(),
                     new Prices(SeedKind.COMMON.price(), SeedKind.RARE.price()), Crop.all().map(CropInfo::of).toList(),
-                    MushroomInfo.all(), beds,
+                    FindInfo.all(), beds,
                     GardenService.nextBedPrice(view.beds()).stream().boxed().findFirst().orElse(null),
                     GardenRules.MAX_BEDS, basket,
                     view.vase() == null ? null : view.vase().id(),
@@ -192,7 +192,7 @@ class GardenController {
         return Garden.of(garden.pick(user.id(), bed));
     }
 
-    /** Sells one picked flower or vegetable, or a mushroom from the forest, at the market. */
+    /** Sells one picked flower or vegetable, or mushrooms and berries from the forest, at the market. */
     @PostMapping("/api/v1/garden/basket/{produce}/sale")
     Garden sell(TelegramUser user, @PathVariable String produce) {
         return Garden.of(garden.sell(user.id(), Produce.byId(produce)

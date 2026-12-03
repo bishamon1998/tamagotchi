@@ -16,9 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * The forest: every game day a few mushrooms come up on the clearing, in place of yesterday's. Picking one adds it to
- * the book and, unless it is poisonous, to the garden's basket for the market. Rain brings more mushrooms. Picking locks the garden (for the
- * basket) before the forest, so it cannot deadlock with the garden's own changes.
+ * The forest: every game day a few mushrooms, berries and plants come up, in place of yesterday's. Picking one adds it
+ * to the book and, when the market buys it, to the garden's basket. Rain brings more finds. Picking locks the garden
+ * (for the basket) before the forest, so it cannot deadlock with the garden's own changes.
  */
 @Service
 class ForestService {
@@ -45,7 +45,7 @@ class ForestService {
         return view(userId, today);
     }
 
-    /** Picks the mushroom on the spot: 404 for a spot the forest does not have, 409 when nothing stands there. */
+    /** Picks the find on the spot: 404 for a spot the forest does not have, 409 when nothing stands there. */
     @Transactional
     ForestView pick(long userId, int spot) {
         if (spot < 0 || spot >= ForestRules.SPOTS) {
@@ -55,20 +55,20 @@ class ForestService {
         garden.lockSeeds(userId);
         LocalDate today = GameDay.of(now);
         growToday(userId, today);
-        Mushroom mushroom = forest.standing(userId).stream()
+        ForestFind find = forest.standing(userId).stream()
                 .filter(standing -> standing.spot() == spot)
-                .map(MushroomSpot::mushroom)
+                .map(FindSpot::find)
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Nothing grows on this spot"));
         forest.pick(userId, spot);
-        forest.discover(userId, mushroom, now);
-        if (!mushroom.poisonous()) {
-            garden.addToBasket(userId, mushroom);
+        forest.discover(userId, find, now);
+        if (find.sellable()) {
+            garden.addToBasket(userId, find);
         }
         return view(userId, today);
     }
 
-    /** Locks the forest and, on the day's first visit, brings up the day's mushrooms. */
+    /** Locks the forest and, on the day's first visit, brings up the day's finds. */
     private void growToday(long userId, LocalDate today) {
         if (!today.equals(forest.lockGrownDay(userId))) {
             forest.regrow(userId, today, grow(weather.rainsOn(today)));
@@ -76,28 +76,29 @@ class ForestService {
     }
 
     /**
-     * A few mushrooms (one more after rain), each of a rarity by the forest's odds, on a random free spot where that mushroom grows (the
-     * ground or wood). The spots of each kind are few, so a mushroom with no free spot left does not come up.
+     * A few finds (one more after rain), each of a rarity by the forest's odds, on a random free spot where that find
+     * grows (the ground, wood or the undergrowth). The spots of each kind are few, so a find with no free spot left does
+     * not come up.
      */
-    private List<MushroomSpot> grow(boolean raining) {
-        int count = ForestRules.FEWEST_MUSHROOMS
-                + random.nextInt(ForestRules.MOST_MUSHROOMS - ForestRules.FEWEST_MUSHROOMS + 1)
-                + (raining ? ForestRules.RAIN_EXTRA_MUSHROOMS : 0);
+    private List<FindSpot> grow(boolean raining) {
+        int count = ForestRules.FEWEST_FINDS
+                + random.nextInt(ForestRules.MOST_FINDS - ForestRules.FEWEST_FINDS + 1)
+                + (raining ? ForestRules.RAIN_EXTRA_FINDS : 0);
         List<Integer> free = new ArrayList<>(IntStream.range(0, ForestRules.SPOTS).boxed().toList());
         Collections.shuffle(free, random);
-        List<MushroomSpot> grown = new ArrayList<>();
+        List<FindSpot> grown = new ArrayList<>();
         for (int index = 0; index < count; index++) {
-            List<Mushroom> kinds = Mushroom.of(Rarity.roll(ForestRules.ODDS, random));
-            Mushroom mushroom = kinds.get(random.nextInt(kinds.size()));
+            List<ForestFind> kinds = ForestFind.of(Rarity.roll(ForestRules.ODDS, random));
+            ForestFind find = kinds.get(random.nextInt(kinds.size()));
             free.stream()
-                    .filter(spot -> ForestRules.habitatOf(spot) == mushroom.habitat())
+                    .filter(spot -> ForestRules.habitatOf(spot) == find.habitat())
                     .findFirst()
                     .ifPresent(spot -> {
                         free.remove(spot);
-                        grown.add(new MushroomSpot(spot, mushroom));
+                        grown.add(new FindSpot(spot, find));
                     });
         }
-        grown.sort(Comparator.comparingInt(MushroomSpot::spot));
+        grown.sort(Comparator.comparingInt(FindSpot::spot));
         return grown;
     }
 

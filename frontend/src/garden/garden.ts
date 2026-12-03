@@ -1,4 +1,4 @@
-import type { MushroomId, MushroomInfo } from "../forest/forest";
+import type { FindId, FindInfo } from "../forest/forest";
 
 /** Garden data as the backend sends it (GET /api/v1/garden and every garden action). */
 export type SeedKind = "common" | "rare";
@@ -13,6 +13,9 @@ export const FLOWERS = [
   { id: "crocus", rarity: "common" },
   { id: "pansy", rarity: "common" },
   { id: "forget_me_not", rarity: "common" },
+  { id: "nigella", rarity: "common" },
+  { id: "godetia", rarity: "common" },
+  { id: "grape_hyacinth", rarity: "common" },
   { id: "tulip", rarity: "common" },
   { id: "cornflower", rarity: "common" },
   { id: "bluebell", rarity: "common" },
@@ -22,7 +25,20 @@ export const FLOWERS = [
   { id: "carnation", rarity: "common" },
   { id: "cosmos", rarity: "common" },
   { id: "snapdragon", rarity: "common" },
+  { id: "african_daisy", rarity: "common" },
+  { id: "gazania", rarity: "common" },
+  { id: "globe_amaranth", rarity: "common" },
+  { id: "verbena", rarity: "common" },
+  { id: "wallflower", rarity: "common" },
+  { id: "scabiosa", rarity: "common" },
+  { id: "strawflower", rarity: "common" },
+  { id: "cockscomb", rarity: "common" },
+  { id: "stock_flower", rarity: "common" },
+  { id: "sweet_pea", rarity: "common" },
+  { id: "heliotrope", rarity: "common" },
   { id: "sunflower", rarity: "common" },
+  { id: "freesia", rarity: "common" },
+  { id: "gerbera", rarity: "common" },
   { id: "rose", rarity: "uncommon" },
   { id: "iris", rarity: "uncommon" },
   { id: "lavender", rarity: "uncommon" },
@@ -30,6 +46,13 @@ export const FLOWERS = [
   { id: "foxglove", rarity: "uncommon" },
   { id: "lily_of_the_valley", rarity: "uncommon" },
   { id: "hollyhock", rarity: "uncommon" },
+  { id: "balloon_flower", rarity: "uncommon" },
+  { id: "bee_balm", rarity: "uncommon" },
+  { id: "alstroemeria", rarity: "uncommon" },
+  { id: "ixia", rarity: "uncommon" },
+  { id: "columbine", rarity: "uncommon" },
+  { id: "cyclamen", rarity: "uncommon" },
+  { id: "ranunculus", rarity: "uncommon" },
   { id: "lily", rarity: "uncommon" },
   { id: "peony", rarity: "uncommon" },
   { id: "bleeding_heart", rarity: "uncommon" },
@@ -37,7 +60,16 @@ export const FLOWERS = [
   { id: "dahlia", rarity: "uncommon" },
   { id: "fuchsia", rarity: "uncommon" },
   { id: "hydrangea", rarity: "uncommon" },
+  { id: "love_lies_bleeding", rarity: "uncommon" },
+  { id: "delphinium", rarity: "uncommon" },
+  { id: "nerine", rarity: "uncommon" },
+  { id: "clematis", rarity: "uncommon" },
+  { id: "lisianthus", rarity: "uncommon" },
+  { id: "jasmine", rarity: "uncommon" },
+  { id: "tuberose", rarity: "uncommon" },
   { id: "lotus", rarity: "rare" },
+  { id: "camellia", rarity: "rare" },
+  { id: "hibiscus", rarity: "rare" },
   { id: "edelweiss", rarity: "rare" },
   { id: "orchid", rarity: "rare" },
 ] as const satisfies readonly { id: string; rarity: Rarity }[];
@@ -47,16 +79,21 @@ export const VEGETABLES = [
   "radish",
   "peas",
   "chard",
+  "bok_choy",
+  "potato",
   "onion",
   "turnip",
   "carrot",
   "beet",
   "kohlrabi",
   "garlic",
+  "parsnip",
+  "rutabaga",
   "cabbage",
   "leek",
   "celery",
   "zucchini",
+  "acorn_squash",
   "broccoli",
   "tomato",
   "fennel",
@@ -64,8 +101,11 @@ export const VEGETABLES = [
   "bell_pepper",
   "chili",
   "okra",
+  "sweet_potato",
   "cauliflower",
   "corn",
+  "romanesco",
+  "asparagus",
   "artichoke",
   "pumpkin",
 ] as const;
@@ -74,8 +114,8 @@ export type FlowerId = (typeof FLOWERS)[number]["id"];
 export type VegetableId = (typeof VEGETABLES)[number];
 /** Anything that grows in a bed. */
 export type CropId = FlowerId | VegetableId;
-/** Anything the basket holds and the market buys: crops from the garden and mushrooms from the forest. */
-export type ProduceId = CropId | MushroomId;
+/** Anything the basket holds and the market buys: crops from the garden and mushrooms and berries from the forest. */
+export type ProduceId = CropId | FindId;
 
 /**
  * One crop in the catalogue: days of watering until it blooms or is ripe, what the market pays, what planting a
@@ -126,14 +166,14 @@ export type Garden = {
   freeSeed: boolean;
   prices: Record<SeedKind, number>;
   crops: CropInfo[];
-  /** The forest's catalogue, so the market can price the mushrooms in the basket. */
-  mushrooms: MushroomInfo[];
+  /** The forest's catalogue, so the market can price the mushrooms and berries in the basket. */
+  finds: FindInfo[];
   /** Only the beds the user has; the garden has room for `maxBeds`. */
   beds: Bed[];
   /** What the next bed costs, or null when every bed is bought. */
   bedPrice: number | null;
   maxBeds: number;
-  /** Picked crops and mushrooms waiting to be sold (or, for flowers, put in the vase), and how many of each. */
+  /** Picked crops, mushrooms and berries waiting to be sold (or, for flowers, put in the vase), and how many of each. */
   basket: Partial<Record<ProduceId, number>>;
   /** The flower in the vase at home, if any. */
   vase: FlowerId | null;

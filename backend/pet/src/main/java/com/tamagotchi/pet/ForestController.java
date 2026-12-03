@@ -14,21 +14,21 @@ import com.tamagotchi.miniapp.TelegramUser;
 class ForestController {
 
     /**
-     * {@code spots} is how many places the clearing has; {@code mushrooms} lists what stands on them today;
-     * {@code catalogue} is every mushroom there is and {@code discovered} the ones the user has found; {@code raining}
+     * {@code spots} is how many places the forest has; {@code finds} lists what stands on them today; {@code catalogue}
+     * is every mushroom, berry and plant there is and {@code discovered} the ones the user has found; {@code raining}
      * says it rains today.
      */
-    record Forest(int spots, boolean raining, List<Standing> mushrooms, List<MushroomInfo> catalogue, List<String> discovered) {
+    record Forest(int spots, boolean raining, List<Standing> finds, List<FindInfo> catalogue, List<String> discovered) {
 
         static Forest of(ForestView view) {
             return new Forest(ForestRules.SPOTS, view.raining(),
-                    view.standing().stream().map(standing -> new Standing(standing.spot(), standing.mushroom().id())).toList(),
-                    MushroomInfo.all(),
-                    view.discovered().stream().map(Mushroom::id).toList());
+                    view.standing().stream().map(standing -> new Standing(standing.spot(), standing.find().id())).toList(),
+                    FindInfo.all(),
+                    view.discovered().stream().map(ForestFind::id).toList());
         }
     }
 
-    record Standing(int spot, String mushroom) {
+    record Standing(int spot, String find) {
     }
 
     private final ForestService forest;
@@ -37,13 +37,13 @@ class ForestController {
         this.forest = forest;
     }
 
-    /** The day's first visit brings up the day's mushrooms. */
+    /** The day's first visit brings up the day's finds. */
     @GetMapping("/api/v1/forest")
     Forest forest(TelegramUser user) {
         return Forest.of(forest.visit(user.id()));
     }
 
-    /** Picks the mushroom on the spot into the basket, or only into the book when it is poisonous. */
+    /** Picks the find on the spot into the basket, or only into the book when the market does not buy it. */
     @PostMapping("/api/v1/forest/spots/{spot}/pick")
     Forest pick(TelegramUser user, @PathVariable int spot) {
         return Forest.of(forest.pick(user.id(), spot));

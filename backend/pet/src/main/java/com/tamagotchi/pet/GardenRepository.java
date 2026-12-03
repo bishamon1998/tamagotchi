@@ -180,7 +180,7 @@ class GardenRepository {
         jdbc.sql(GardenSql.SET_VASE).param("userId", userId).param("flower", flower.id()).update();
     }
 
-    /** Picked produce in the basket and how many of each, in catalogue order: flowers, vegetables, then mushrooms. */
+    /** Picked produce in the basket and how many of each, in catalogue order: flowers, vegetables, then the forest's finds. */
     Map<Produce, Integer> basket(long userId) {
         Map<String, Integer> counts = new HashMap<>();
         jdbc.sql(GardenSql.FIND_BASKET)

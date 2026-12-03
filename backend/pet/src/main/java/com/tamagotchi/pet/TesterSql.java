@@ -38,7 +38,7 @@ final class TesterSql {
             WHERE user_id = :userId
             """;
 
-    /** Moves the forest's day back one, so the next visit brings new mushrooms. */
+    /** Moves the forest's day back one, so the next visit brings new finds. */
     static final String SKIP_FOREST_DAY = """
             UPDATE forests
             SET grown_day = grown_day - 1
@@ -78,8 +78,8 @@ final class TesterSql {
     static final String DELETE_VEGETABLE_SEEDS = "DELETE FROM vegetable_seeds WHERE user_id = :userId";
     static final String DELETE_TRELLISES = "DELETE FROM garden_trellises WHERE user_id = :userId";
     static final String DELETE_FOREST = "DELETE FROM forests WHERE user_id = :userId";
-    static final String DELETE_MUSHROOMS = "DELETE FROM forest_mushrooms WHERE user_id = :userId";
-    static final String DELETE_DISCOVERED_MUSHROOMS = "DELETE FROM discovered_mushrooms WHERE user_id = :userId";
+    static final String DELETE_FINDS = "DELETE FROM forest_finds WHERE user_id = :userId";
+    static final String DELETE_DISCOVERED_FINDS = "DELETE FROM discovered_finds WHERE user_id = :userId";
 
     private TesterSql() {
     }
